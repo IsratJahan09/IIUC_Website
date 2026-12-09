@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('System status')}"></head>
+<body id="top">
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+
+<main>
+    <section th:replace="~{fragments/layout :: pageHeader('System status', 'Live health check of the application and its database.')}"></section>
+
+    <section class="section">
+        <div class="container">
+
+            <div class="status-banner mb-4" th:classappend="${report.isUp()} ? 'status-up' : 'status-degraded'">
+                <i class="bi fs-2" th:classappend="${report.isUp()} ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'"></i>
+                <div>
+                    <div class="fw-bold fs-5">
+                        Overall status: <span id="overall-status" th:text="${report.status()}">UP</span>
+                    </div>
+                    <div class="small" th:if="${report.isUp()}">The application is running and connected to the database.</div>
+                    <div class="small" th:unless="${report.isUp()}">The application is running, but the database cannot be reached.</div>
+                </div>
+                <div class="ms-md-auto d-flex gap-2 mt-3 mt-md-0">
+                    <a class="btn btn-light btn-sm" th:href="@{/status}"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</a>
+                    <a class="btn btn-light btn-sm" th:href="@{/api/status}"><i class="bi bi-braces me-1"></i>JSON</a>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="status-card h-100">
+                        <h2 class="h6 fw-bold"><i class="bi bi-app-indicator me-2 text-brand"></i>Application</h2>
+                        <dl class="status-list">
+                            <dt>Status</dt>
+                            <dd><span class="badge text-bg-success">UP</span></dd>
+                            <dt>Name</dt>
+                            <dd th:text="${report.application()}">iiuc-ums</dd>
+                            <dt>Version</dt>
+                            <dd th:text="${report.version()}">0.1.0</dd>
+                            <dt>Uptime</dt>
+                            <dd th:text="${report.uptime()}">1m</dd>
+                            <dt>Started (UTC)</dt>
+                            <dd class="text-break" th:text="${report.startedAt()}">time</dd>
+                        </dl>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="status-card h-100">
+                        <h2 class="h6 fw-bold"><i class="bi bi-database me-2 text-brand"></i>Database (MySQL)</h2>
+                        <dl class="status-list">
+                            <dt>Status</dt>
+                            <dd>
+                                <span id="database-status" class="badge"
+                                      th:classappend="${report.database().isUp()} ? 'text-bg-success' : 'text-bg-danger'"
+                                      th:text="${report.database().status()}">UP</span>
+                            </dd>
+                            <dt>Server</dt>
+                            <dd th:text="${report.database().product() != null ? report.database().product() : '-'}">MySQL</dd>
+                            <dt>Check time</dt>
+                            <dd><span th:text="${report.database().responseTimeMs()}">3</span> ms</dd>
+                            <dt>Details</dt>
+                            <dd th:text="${report.database().message()}">Connected</dd>
+                        </dl>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="status-card h-100">
+                        <h2 class="h6 fw-bold"><i class="bi bi-cpu me-2 text-brand"></i>Runtime</h2>
+                        <dl class="status-list">
+                            <dt>Java</dt>
+                            <dd th:text="${report.javaVersion()}">21</dd>
+                            <dt>Spring Boot</dt>
+                            <dd th:text="${report.springBootVersion()}">3.5.16</dd>
+                            <dt>Profiles</dt>
+                            <dd th:text="${#strings.listJoin(report.activeProfiles(), ', ')}">default</dd>
+                            <dt>Checked (UTC)</dt>
+                            <dd class="text-break" th:text="${report.checkedAt()}">time</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <p class="small text-secondary mt-4 mb-0">
+                Monitoring tools can call <code>/api/status</code>: it returns HTTP 200 when everything is UP and
+                HTTP 503 when the database is unreachable.
+            </p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Fees & waivers', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card table-card mb-4">
+            <div class="card-header fw-semibold"><i class="bi bi-cash-stack me-2 text-brand"></i>Fee structure (per program)</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Program</th><th>Type</th><th>Label</th><th class="text-end">Amount (BDT)</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="f : ${fees}" th:classappend="${!f.active} ? 'text-secondary'">
+                        <td th:text="${f.program.code}">BSc-CSE</td>
+                        <td class="small" th:text="${f.feeType}">TUITION</td>
+                        <td th:text="${f.label}">Tuition</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(f.amount,1,'COMMA',2,'POINT')}">1,000.00</td>
+                        <td><span class="badge" th:classappend="${f.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${f.active} ? 'Active' : 'Off'">Active</span></td>
+                        <td class="text-end"><form method="post" th:action="@{/office/fees/{id}/toggle(id=${f.id})}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" th:text="${f.active} ? 'Disable' : 'Enable'">Disable</button></form></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(fees)}"><td colspan="6" class="text-center text-secondary py-4">No fees defined yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card table-card">
+            <div class="card-header fw-semibold"><i class="bi bi-percent me-2 text-brand"></i>Waivers and scholarships</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Student</th><th>Semester</th><th>Type</th><th>%</th><th>Reason</th></tr></thead>
+                    <tbody>
+                    <tr th:each="w : ${waivers}">
+                        <td><span th:text="${w.student.studentId}">S</span> <span class="small text-secondary" th:text="${w.student.fullName}">Name</span></td>
+                        <td th:text="${w.semester.name}">Spring</td>
+                        <td th:text="${w.waiverType}">Merit</td>
+                        <td th:text="${w.percent}">50</td>
+                        <td class="small" th:text="${w.reason}">reason</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(waivers)}"><td colspan="5" class="text-center text-secondary py-4">No waivers.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card mb-4">
+            <div class="card-header fw-semibold">Add or update a fee</div>
+            <div class="card-body">
+                <form th:object="${feeForm}" method="post" th:action="@{/office/fees}" class="row g-3">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-6">
+    <label class="form-label" for="programId">Program</label>
+    <select class="form-select" id="programId" th:field="*{programId}" required
+            th:classappend="${#fields.hasErrors('programId')} ? 'is-invalid'">
+        <option value="">Choose...</option><option th:each="x : ${programs}" th:value="${x.id}" th:text="${x.code}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('programId')}" th:errors="*{programId}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="feeType">Type</label>
+    <select class="form-select" id="feeType" th:field="*{feeType}" required
+            th:classappend="${#fields.hasErrors('feeType')} ? 'is-invalid'">
+        <option th:each="x : ${feeTypes}" th:value="${x}" th:text="${x}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('feeType')}" th:errors="*{feeType}">Error</div>
+</div>
+                    <div class="col-7">
+    <label class="form-label" for="label">Label</label>
+    <input type="text" class="form-control" id="label" th:field="*{label}" required maxlength="80" placeholder="Tuition (per credit)"
+           th:classappend="${#fields.hasErrors('label')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('label')}" th:errors="*{label}">Error</div>
+</div>
+                    <div class="col-5">
+    <label class="form-label" for="amount">Amount (BDT)</label>
+    <input type="number" class="form-control" id="amount" th:field="*{amount}" required min="0" step="0.01"
+           th:classappend="${#fields.hasErrors('amount')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}">Error</div>
+</div>
+                    <p class="form-text col-12 mb-0">Tuition is charged per registered credit, lab fee per lab course,
+                        admission fee on a student's first invoice only.</p>
+                    <div class="col-12"><button class="btn btn-brand" type="submit">Save fee</button></div>
+                </form>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header fw-semibold">Grant a waiver</div>
+            <div class="card-body">
+                <form th:object="${waiverForm}" method="post" th:action="@{/office/waivers}" class="row g-3">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-6">
+    <label class="form-label" for="studentCode">Student ID</label>
+    <input type="text" class="form-control" id="studentCode" th:field="*{studentCode}" required maxlength="20" placeholder="S2600001"
+           th:classappend="${#fields.hasErrors('studentCode')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('studentCode')}" th:errors="*{studentCode}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="semesterId">Semester</label>
+    <select class="form-select" id="semesterId" th:field="*{semesterId}" required
+            th:classappend="${#fields.hasErrors('semesterId')} ? 'is-invalid'">
+        <option value="">Choose...</option><option th:each="x : ${semesters}" th:value="${x.id}" th:text="${x.name}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('semesterId')}" th:errors="*{semesterId}">Error</div>
+</div>
+                    <div class="col-7">
+    <label class="form-label" for="waiverType">Type</label>
+    <input type="text" class="form-control" id="waiverType" th:field="*{waiverType}" required maxlength="40" list="waiver-types"
+           th:classappend="${#fields.hasErrors('waiverType')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('waiverType')}" th:errors="*{waiverType}">Error</div>
+</div>
+                    <datalist id="waiver-types"><option value="Merit"></option><option value="Need-based"></option><option value="Sibling"></option><option value="Freedom fighter quota"></option></datalist>
+                    <div class="col-5">
+    <label class="form-label" for="percent">Percent of tuition</label>
+    <input type="number" class="form-control" id="percent" th:field="*{percent}" required min="1" max="100" step="0.01"
+           th:classappend="${#fields.hasErrors('percent')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('percent')}" th:errors="*{percent}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="reason">Reason</label>
+    <input type="text" class="form-control" id="reason" th:field="*{reason}" required maxlength="255"
+           th:classappend="${#fields.hasErrors('reason')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}">Error</div>
+</div>
+                    <div class="col-12"><button class="btn btn-brand" type="submit">Record waiver</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Email verification')}"></head>
+<body id="top">
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+<main class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-5">
+                <div class="auth-card">
+
+<div class="text-center">
+    <th:block th:if="${verified}">
+        <span class="notice-panel-icon"><i class="bi bi-envelope-check"></i></span>
+        <h1 class="h4 fw-bold mt-2">Email verified</h1>
+        <p class="text-secondary">Thank you. If your account does not need approval you can sign in now.</p>
+        <a class="btn btn-brand" th:href="@{/login}">Sign in</a>
+    </th:block>
+    <th:block th:unless="${verified}">
+        <span class="notice-panel-icon"><i class="bi bi-envelope-x"></i></span>
+        <h1 class="h4 fw-bold mt-2">Link not valid</h1>
+        <p class="text-secondary">This verification link has expired or was already used.</p>
+        <a class="btn btn-brand" th:href="@{/verify-email/resend}">Send a new link</a>
+    </th:block>
+</div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

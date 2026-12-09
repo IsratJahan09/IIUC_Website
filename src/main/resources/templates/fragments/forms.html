@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Reusable form pieces. Insert inside a <form th:object="${form}">. -->
+<body>
+
+<th:block th:fragment="globalErrors">
+    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger" role="alert">
+        <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+    </div>
+</th:block>
+
+<!-- Name, email, mobile, password + confirmation -->
+<th:block th:fragment="accountFields">
+    <div class="mb-3">
+        <label for="fullName" class="form-label">Full name</label>
+        <input type="text" class="form-control" th:field="*{fullName}" id="fullName"
+               th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+               autocomplete="name" required minlength="3" maxlength="120">
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Error</div>
+        <div class="invalid-feedback" th:unless="${#fields.hasErrors('fullName')}">Enter your full name (3-120 characters).</div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-7">
+            <label for="email" class="form-label">Email address</label>
+            <input type="email" class="form-control" th:field="*{email}" id="email"
+                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                   autocomplete="email" required maxlength="190">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</div>
+            <div class="invalid-feedback" th:unless="${#fields.hasErrors('email')}">Enter a valid email address.</div>
+        </div>
+        <div class="col-md-5">
+            <label for="phone" class="form-label">Mobile <span class="text-secondary">(optional)</span></label>
+            <input type="tel" class="form-control" th:field="*{phone}" id="phone"
+                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
+                   autocomplete="tel" placeholder="01XXXXXXXXX" maxlength="14">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Error</div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-1">
+        <div class="col-md-6">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-group has-validation">
+                <input type="password" class="form-control" th:field="*{password}" id="password"
+                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                       autocomplete="new-password" required minlength="8" maxlength="64">
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="password"
+                        aria-label="Show password"><i class="bi bi-eye"></i></button>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</div>
+                <div class="invalid-feedback" th:unless="${#fields.hasErrors('password')}">At least 8 characters.</div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label for="confirmPassword" class="form-label">Confirm password</label>
+            <input type="password" class="form-control" th:field="*{confirmPassword}" id="confirmPassword"
+                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                   autocomplete="new-password" required>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}"
+                 th:errors="*{confirmPassword}">Error</div>
+            <div class="invalid-feedback" th:unless="${#fields.hasErrors('confirmPassword')}">Please confirm your password.</div>
+        </div>
+    </div>
+    <p class="form-text mb-4">
+        8-64 characters with at least one upper-case letter, one lower-case letter and one digit.
+    </p>
+</th:block>
+
+</body>
+</html>

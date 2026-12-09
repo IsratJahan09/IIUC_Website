@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Departments', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card table-card">
+            <div class="card-header fw-semibold"><i class="bi bi-building me-2 text-brand"></i>Departments</div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Code</th><th>Name</th><th>Faculty</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${departments}">
+                        <td class="fw-semibold" th:text="${d.code}">CSE</td>
+                        <td th:text="${d.name}">Computer Science</td>
+                        <td class="small text-secondary" th:text="${d.faculty}">Faculty</td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/academics/departments/{id}/edit(id=${d.id})}">Edit</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(departments)}"><td colspan="4" class="text-center text-secondary py-4">No departments yet. Add the first one.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header fw-semibold" th:text="${editId != null} ? 'Edit department' : 'Add department'">Add department</div>
+            <div class="card-body">
+                <form th:object="${form}" method="post" class="row g-3"
+                      th:action="${editId != null} ? @{/admin/academics/departments/{id}(id=${editId})} : @{/admin/academics/departments}">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-5">
+    <label class="form-label" for="code">Code</label>
+    <input type="text" class="form-control" id="code" th:field="*{code}" required maxlength="10" placeholder="CSE"
+           th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="name">Name</label>
+    <input type="text" class="form-control" id="name" th:field="*{name}" required maxlength="150"
+           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="faculty">Faculty</label>
+    <input type="text" class="form-control" id="faculty" th:field="*{faculty}" required maxlength="150"
+           th:classappend="${#fields.hasErrors('faculty')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('faculty')}" th:errors="*{faculty}">Error</div>
+</div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-brand" type="submit">Save</button>
+                        <a class="btn btn-outline-secondary" th:if="${editId != null}" th:href="@{/admin/academics/departments}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

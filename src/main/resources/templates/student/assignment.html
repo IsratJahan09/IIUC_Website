@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${assignment.title}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions"><a class="btn btn-sm btn-outline-secondary" th:href="@{/student/courses/{id}(id=${assignment.offering.id})}">
+    <i class="bi bi-arrow-left"></i> <span th:text="${assignment.offering.course.code}">Course</span></a></div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header fw-semibold" th:text="${assignment.title}">Title</div>
+            <div class="card-body">
+                <dl class="kv mb-3">
+                    <dt>Due</dt><dd th:text="${#temporals.format(assignment.dueAt,'EEEE, dd MMM yyyy, hh:mm a')}">due</dd>
+                    <dt>Marks</dt><dd th:text="${assignment.maxMarks}">10</dd>
+                    <dt>Late submission</dt><dd th:text="${assignment.allowLate ? 'Accepted (marked late)' : 'Not accepted'}">No</dd>
+                    <dt>Resubmission</dt><dd th:text="${assignment.allowResubmission ? 'Allowed until graded' : 'Not allowed'}">No</dd>
+                </dl>
+                <div class="stream-body" th:text="${assignment.description}">Description</div>
+                <a class="btn btn-sm btn-outline-secondary mt-3" th:if="${assignment.filePath != null}" th:href="@{/files/assignments/{id}(id=${assignment.id})}">
+                    <i class="bi bi-download me-1"></i><span th:text="${assignment.fileName}">file</span></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card mb-4" th:if="${submission != null}">
+            <div class="card-header fw-semibold">My submission</div>
+            <div class="card-body">
+                <dl class="kv">
+                    <dt>Submitted</dt><dd th:text="${#temporals.format(submission.submittedAt,'dd MMM yyyy, hh:mm a')}">date</dd>
+                    <dt>File</dt><dd><a th:href="@{/files/submissions/{id}(id=${submission.id})}" th:text="${submission.fileName}">file</a></dd>
+                    <dt>Attempt</dt><dd th:text="${submission.attempt + (submission.late ? ' (late)' : '')}">1</dd>
+                    <dt>Marks</dt><dd th:text="${submission.marks != null ? submission.marks + ' / ' + assignment.maxMarks : 'Not graded yet'}">-</dd>
+                </dl>
+                <div class="alert alert-light border small mt-3 mb-0" th:if="${submission.feedback}"><strong>Teacher feedback:</strong>
+                    <span class="stream-body" th:text="${submission.feedback}">feedback</span></div>
+            </div>
+        </div>
+        <div class="card" th:if="${submission == null or (assignment.allowResubmission and submission.marks == null)}">
+            <div class="card-header fw-semibold" th:text="${submission == null} ? 'Submit your work' : 'Replace submission'">Submit</div>
+            <div class="card-body">
+                <div class="alert alert-warning small" th:if="${now.isAfter(assignment.dueAt)}"
+                     th:text="${assignment.allowLate} ? 'The deadline has passed. Your submission will be marked late.' : 'The deadline has passed. Submissions are closed.'">late</div>
+                <form method="post" enctype="multipart/form-data" th:action="@{/student/assignments/{id}/submit(id=${assignment.id})}"
+                      th:if="${!now.isAfter(assignment.dueAt) or assignment.allowLate}">
+                    <label class="form-label small" for="file">File (PDF, DOC/DOCX, PPT/PPTX, XLSX, ZIP, images; max 10 MB)</label>
+                    <input class="form-control mb-2" type="file" id="file" name="file" required>
+                    <label class="form-label small" for="note">Note to the teacher (optional)</label>
+                    <textarea class="form-control mb-3" id="note" name="note" rows="2" maxlength="1000"></textarea>
+                    <button class="btn btn-brand" type="submit"><i class="bi bi-upload me-1"></i>Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

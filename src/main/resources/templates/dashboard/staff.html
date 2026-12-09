@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Office dashboard', ~{::#page})}">
+<body>
+<div id="page">
+<section class="welcome-banner mb-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+        <span class="avatar avatar-xl avatar-on-dark" th:text="${me.initials()}">AB</span>
+        <div class="min-w-0">
+            <h2 class="h4 fw-bold mb-1 text-truncate">Assalamu Alaikum, <span th:text="${me.fullName()}">Staff</span></h2>
+            <p class="mb-0 opacity-75" th:text="${me.designation() != null ? me.designation() : 'Office staff'}">Designation</p>
+        </div>
+    </div>
+</section>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/office/payments}"><span class="stat-icon icon-gold"><i class="bi bi-patch-question"></i></span>
+        <div><div class="stat-number" th:text="${summary.pendingVerifications()}">0</div><div class="stat-caption">Payments to verify</div></div></a></div>
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/office/invoices}"><span class="stat-icon icon-teal"><i class="bi bi-cash-coin"></i></span>
+        <div><div class="stat-number" th:text="${#numbers.formatDecimal(summary.collected(),1,'COMMA',2,'POINT')}">0</div><div class="stat-caption">Collected (BDT)</div></div></a></div>
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/office/invoices}"><span class="stat-icon icon-orange"><i class="bi bi-exclamation-circle"></i></span>
+        <div><div class="stat-number" th:text="${#numbers.formatDecimal(summary.outstanding(),1,'COMMA',2,'POINT')}">0</div><div class="stat-caption">Outstanding (BDT)</div></div></a></div>
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/office/messages}"><span class="stat-icon icon-blue"><i class="bi bi-envelope-paper"></i></span>
+        <div><div class="stat-number" th:text="${unreadContact}">0</div><div class="stat-caption">New contact messages</div></div></a></div>
+</div>
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card">
+            <div class="card-header d-flex"><span class="fw-semibold"><i class="bi bi-patch-check me-2 text-brand"></i>Waiting for verification</span>
+                <a class="small ms-auto" th:href="@{/office/payments}">Open</a></div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item small d-flex gap-2" th:each="p, st : ${pendingPayments}" th:if="${st.index < 6}">
+                    <span class="fw-semibold" th:text="${p.student.studentId}">S</span>
+                    <span th:text="|${p.method} ${p.transactionRef}|">BKASH</span>
+                    <span class="ms-auto" th:text="${#numbers.formatDecimal(p.amount,1,'COMMA',2,'POINT')}">0</span>
+                </li>
+                <li class="list-group-item small text-secondary" th:if="${#lists.isEmpty(pendingPayments)}">Nothing to verify.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card">
+            <div class="card-header d-flex"><span class="fw-semibold"><i class="bi bi-life-preserver me-2 text-brand"></i>Open help-desk tickets</span>
+                <a class="small ms-auto" th:href="@{/support}">Help desk</a></div>
+            <div class="list-group list-group-flush">
+                <a class="list-group-item list-group-item-action small" th:each="t, st : ${openTickets}" th:if="${st.index < 6}" th:href="@{/support/{id}(id=${t.id})}">
+                    <span class="fw-semibold" th:text="${t.ticketNo}">T</span> <span th:text="${t.subject}">S</span></a>
+                <div class="list-group-item small text-secondary" th:if="${#lists.isEmpty(openTickets)}">No open tickets.</div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

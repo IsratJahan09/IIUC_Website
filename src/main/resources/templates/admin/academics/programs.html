@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Programs', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card table-card">
+            <div class="card-header fw-semibold"><i class="bi bi-mortarboard me-2 text-brand"></i>Academic programs</div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Code</th><th>Program</th><th>Department</th><th>Level</th><th>Credits</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${programs}">
+                        <td class="fw-semibold" th:text="${p.code}">BSc-CSE</td>
+                        <td th:text="${p.name}">BSc in CSE</td>
+                        <td th:text="${p.department.code}">CSE</td>
+                        <td><span class="badge text-bg-light border" th:text="${p.level}">UNDERGRADUATE</span></td>
+                        <td th:text="${p.totalCredits}">160</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-brand" th:href="@{/admin/academics/programs/{id}/curriculum(id=${p.id})}">Curriculum</a>
+                            <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/academics/programs/{id}/edit(id=${p.id})}">Edit</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(programs)}"><td colspan="6" class="text-center text-secondary py-4">No programs yet. Create a department first, then add programs.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header fw-semibold" th:text="${editId != null} ? 'Edit program' : 'Add program'">Add program</div>
+            <div class="card-body">
+                <form th:object="${form}" method="post" class="row g-3"
+                      th:action="${editId != null} ? @{/admin/academics/programs/{id}(id=${editId})} : @{/admin/academics/programs}">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-6">
+    <label class="form-label" for="code">Code</label>
+    <input type="text" class="form-control" id="code" th:field="*{code}" required maxlength="20"
+           th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="level">Level</label>
+    <select class="form-select" id="level" th:field="*{level}" required
+            th:classappend="${#fields.hasErrors('level')} ? 'is-invalid'">
+        <option th:each="x : ${levels}" th:value="${x}" th:text="${x}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('level')}" th:errors="*{level}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="name">Name</label>
+    <input type="text" class="form-control" id="name" th:field="*{name}" required maxlength="150"
+           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="departmentId">Department</label>
+    <select class="form-select" id="departmentId" th:field="*{departmentId}" required
+            th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+        <option value="">Choose...</option><option th:each="x : ${departments}" th:value="${x.id}" th:text="${x.code + ' - ' + x.name}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="totalCredits">Total credits</label>
+    <input type="number" class="form-control" id="totalCredits" th:field="*{totalCredits}" required min="1" max="300" step="0.5"
+           th:classappend="${#fields.hasErrors('totalCredits')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('totalCredits')}" th:errors="*{totalCredits}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="durationSemesters">Semesters</label>
+    <input type="number" class="form-control" id="durationSemesters" th:field="*{durationSemesters}" required min="1" max="20"
+           th:classappend="${#fields.hasErrors('durationSemesters')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('durationSemesters')}" th:errors="*{durationSemesters}">Error</div>
+</div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-brand" type="submit">Save</button>
+                        <a class="btn btn-outline-secondary" th:if="${editId != null}" th:href="@{/admin/academics/programs}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

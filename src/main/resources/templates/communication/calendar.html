@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Academic calendar', ~{::#page})}">
+<body>
+<div id="page">
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Date</th><th>Event</th><th>Category</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${events}">
+                <td class="text-nowrap" th:text="${#temporals.format(e.startDate,'dd MMM yyyy') + (e.endDate != null and e.endDate != e.startDate ? ' - ' + #temporals.format(e.endDate,'dd MMM yyyy') : '')}">date</td>
+                <td><span class="fw-semibold" th:text="${e.title}">Event</span><div class="small text-secondary" th:if="${e.description}" th:text="${e.description}">d</div></td>
+                <td><span class="badge text-bg-light border" th:text="${e.category}">C</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(events)}"><td colspan="3" class="text-center text-secondary py-4">The calendar has not been published yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+</html>

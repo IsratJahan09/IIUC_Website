@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('User accounts')}"></head>
+<body class="app-body">
+<div class="app-shell">
+    <aside th:replace="~{fragments/app :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/app :: topbar(${activeNav == 'pending' ? 'Pending approvals' : 'User accounts'})}"></header>
+        <main class="app-content">
+            <th:block th:replace="~{fragments/app :: alerts}"></th:block>
+
+            <!-- Filters (GET form, so results can be bookmarked) -->
+            <form class="card card-body mb-3 filter-bar" th:action="@{/admin/users}" method="get" role="search">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-4">
+                        <label for="q" class="form-label small mb-1">Search</label>
+                        <input type="search" class="form-control" id="q" name="q" th:value="${q}"
+                               placeholder="Name, email, student or employee ID" maxlength="100">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="role" class="form-label small mb-1">Role</label>
+                        <select class="form-select" id="role" name="role">
+                            <option value="">All roles</option>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}"
+                                    th:selected="${r == selectedRole}">Role</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="status" class="form-label small mb-1">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">All statuses</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}"
+                                    th:selected="${s == selectedStatus}">Status</option>
+                        </select>
+                    </div>
+                    <input type="hidden" name="sort" th:value="${sort}">
+                    <input type="hidden" name="dir" th:value="${dir}">
+                    <div class="col-12 col-md-2 d-grid">
+                        <button type="submit" class="btn btn-brand"><i class="bi bi-funnel me-1"></i>Apply</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="card">
+                <div class="card-header d-flex flex-wrap align-items-center gap-2">
+                    <span class="fw-semibold"><span th:text="${users.totalElements}">0</span> accounts</span>
+                    <a class="btn btn-sm btn-outline-secondary ms-auto" th:href="@{/admin/users}">
+                        <i class="bi bi-x-circle me-1"></i>Clear filters</a>
+                    <a class="btn btn-sm btn-brand" th:href="@{/admin/users/new}">
+                        <i class="bi bi-person-plus me-1"></i>Create account</a>
+                </div>
+
+                <div class="table-responsive" th:unless="${users.empty}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th scope="col">
+                                <a class="sort-link" th:href="@{/admin/users(q=${q},role=${selectedRole},status=${selectedStatus},sort='name',dir=${(sort == 'name' and dir == 'asc') ? 'desc' : 'asc'})}">
+                                    Name <i class="bi" th:classappend="${sort == 'name' ? (dir == 'asc' ? 'bi-caret-up-fill' : 'bi-caret-down-fill') : 'bi-chevron-expand'}"></i></a>
+                            </th>
+                            <th scope="col" class="d-none d-lg-table-cell">
+                                <a class="sort-link" th:href="@{/admin/users(q=${q},role=${selectedRole},status=${selectedStatus},sort='email',dir=${(sort == 'email' and dir == 'asc') ? 'desc' : 'asc'})}">
+                                    Email <i class="bi" th:classappend="${sort == 'email' ? (dir == 'asc' ? 'bi-caret-up-fill' : 'bi-caret-down-fill') : 'bi-chevron-expand'}"></i></a>
+                            </th>
+                            <th scope="col">Role</th>
+                            <th scope="col" class="d-none d-md-table-cell">ID</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="d-none d-sm-table-cell">
+                                <a class="sort-link" th:href="@{/admin/users(q=${q},role=${selectedRole},status=${selectedStatus},sort='created',dir=${(sort == 'created' and dir == 'asc') ? 'desc' : 'asc'})}">
+                                    Registered <i class="bi" th:classappend="${sort == 'created' ? (dir == 'asc' ? 'bi-caret-up-fill' : 'bi-caret-down-fill') : 'bi-chevron-expand'}"></i></a>
+                            </th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${users.content}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar avatar-sm" th:text="${u.initials()}">AB</span>
+                                    <div class="min-w-0">
+                                        <a class="fw-semibold text-decoration-none text-truncate d-block"
+                                           th:href="@{/admin/users/{id}(id=${u.id()})}" th:text="${u.fullName()}">Name</a>
+                                        <div class="small text-secondary d-lg-none text-truncate" th:text="${u.email()}">email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="d-none d-lg-table-cell text-break" th:text="${u.email()}">email</td>
+                            <td><span class="badge role-badge" th:classappend="${'role-' + #strings.toLowerCase(u.role().name())}"
+                                      th:text="${u.role().displayName}">Role</span></td>
+                            <td class="d-none d-md-table-cell small"
+                                th:text="${u.studentId() != null ? u.studentId() : (u.employeeId() != null ? u.employeeId() : '-')}">ID</td>
+                            <td><span class="badge" th:classappend="${'status-' + #strings.toLowerCase(u.status().name())}"
+                                      th:text="${u.status().displayName}">Status</span></td>
+                            <td class="d-none d-sm-table-cell small" th:text="${#temporals.format(u.createdAt(), 'dd MMM yyyy')}">date</td>
+                            <td class="text-end text-nowrap">
+                                <form th:if="${u.isPending()}" class="d-inline" method="post"
+                                      th:action="@{/admin/users/{id}/approve(id=${u.id()})}"
+                                      th:data-confirm="|Approve ${u.fullName()} as ${u.role().displayName}?|">
+                                    <input type="hidden" name="from" value="pending">
+                                    <button type="submit" class="btn btn-sm btn-success" title="Approve">
+                                        <i class="bi bi-check-lg"></i><span class="d-none d-xl-inline ms-1">Approve</span></button>
+                                </form>
+                                <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/users/{id}(id=${u.id()})}"
+                                   title="Details"><i class="bi bi-eye"></i><span class="visually-hidden">Details</span></a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-body text-center text-secondary py-5" th:if="${users.empty}">
+                    <i class="bi bi-search fs-2 d-block mb-2"></i>
+                    No accounts match these filters.
+                </div>
+
+                <div class="card-footer d-flex flex-wrap align-items-center gap-2" th:if="${users.totalPages > 1}">
+                    <span class="small text-secondary">Page <span th:text="${users.number + 1}">1</span>
+                        of <span th:text="${users.totalPages}">1</span></span>
+                    <nav class="ms-auto" aria-label="Pagination">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item" th:classappend="${users.first} ? 'disabled'">
+                                <a class="page-link" th:href="@{/admin/users(q=${q},role=${selectedRole},status=${selectedStatus},sort=${sort},dir=${dir},page=${users.number - 1})}">Previous</a>
+                            </li>
+                            <li class="page-item" th:classappend="${users.last} ? 'disabled'">
+                                <a class="page-link" th:href="@{/admin/users(q=${q},role=${selectedRole},status=${selectedStatus},sort=${sort},dir=${dir},page=${users.number + 1})}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/app :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

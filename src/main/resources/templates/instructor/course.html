@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${offering.course.code + ' (' + offering.section + ')'}, ~{::#page})}">
+<body>
+<div id="page">
+<section class="course-hero mb-3">
+    <div class="d-flex flex-wrap gap-2 mb-1">
+        <span class="badge" th:text="${offering.semester.name}">Spring</span>
+        <span class="badge" th:text="${'Section ' + offering.section}">A</span>
+        <span class="badge" th:text="${#lists.size(students) + ' students'}">30</span>
+    </div>
+    <h2 class="h4 fw-bold mb-0" th:text="${offering.course.code + ': ' + offering.course.title}">Course</h2>
+</section>
+<div class="page-actions">
+    <a class="btn btn-sm btn-brand" th:href="@{/instructor/courses/{id}/attendance/new(id=${offering.id})}"><i class="bi bi-clipboard-check me-1"></i>Take attendance</a>
+    <a class="btn btn-sm btn-outline-brand" th:href="@{/instructor/courses/{id}/assignments/new(id=${offering.id})}"><i class="bi bi-file-earmark-plus me-1"></i>New assignment</a>
+    <a class="btn btn-sm btn-outline-brand" th:href="@{/instructor/courses/{id}/marks(id=${offering.id})}"><i class="bi bi-award me-1"></i>Marks &amp; results</a>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item"><button class="nav-link" th:classappend="${tab == 'stream'} ? 'active'" data-bs-toggle="tab" data-bs-target="#t-stream" type="button">Stream</button></li>
+    <li class="nav-item"><button class="nav-link" th:classappend="${tab == 'assignments'} ? 'active'" data-bs-toggle="tab" data-bs-target="#t-assign" type="button">Assignments</button></li>
+    <li class="nav-item"><button class="nav-link" th:classappend="${tab == 'attendance'} ? 'active'" data-bs-toggle="tab" data-bs-target="#t-att" type="button">Attendance</button></li>
+    <li class="nav-item"><button class="nav-link" th:classappend="${tab == 'students'} ? 'active'" data-bs-toggle="tab" data-bs-target="#t-students" type="button">Students</button></li>
+</ul>
+<div class="tab-content">
+    <div class="tab-pane fade" id="t-stream" th:classappend="${tab == 'stream'} ? 'show active'">
+        <div class="row g-4">
+            <div class="col-xl-5 order-xl-2">
+                <div class="card">
+                    <div class="card-header fw-semibold"><i class="bi bi-send me-2 text-brand"></i>Post to this section</div>
+                    <div class="card-body">
+                        <form th:object="${materialForm}" method="post" enctype="multipart/form-data" class="row g-3"
+                              th:action="@{/instructor/courses/{id}/materials(id=${offering.id})}">
+                            <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                            <div class="col-12">
+                                <div class="btn-group w-100" role="group" aria-label="Post type">
+                                    <th:block th:each="k : ${kinds}">
+                                        <input type="radio" class="btn-check" th:field="*{kind}" th:value="${k}" th:id="${'kind-' + k}">
+                                        <label class="btn btn-outline-brand btn-sm" th:for="${'kind-' + k}"
+                                               th:text="${k.name() == 'ANNOUNCEMENT'} ? 'Announcement' : 'Class material'">Type</label>
+                                    </th:block>
+                                </div>
+                            </div>
+                            <div class="col-12">
+    <label class="form-label" for="title">Title</label>
+    <input type="text" class="form-control" id="title" th:field="*{title}" required maxlength="200"
+           th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</div>
+</div>
+                            <div class="col-12">
+    <label class="form-label" for="body">Message (optional for files)</label>
+    <textarea class="form-control" id="body" rows="4" th:field="*{body}" maxlength="5000"
+              th:classappend="${#fields.hasErrors('body')} ? 'is-invalid'"></textarea>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('body')}" th:errors="*{body}">Error</div>
+</div>
+                            <div class="col-12">
+                                <label class="form-label small" for="file">Attach a file (optional, max 10 MB)</label>
+                                <input class="form-control form-control-sm" type="file" id="file" name="file">
+                            </div>
+                            <div class="col-12"><button class="btn btn-brand" type="submit">Post and notify students</button></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-7 order-xl-1">
+                <th:block th:if="${#lists.isEmpty(materials)}"><div th:replace="~{fragments/ui :: empty('chat-square-text', 'Nothing posted yet. Announcements and materials appear here and on the course page of every enrolled student.')}"></div></th:block>
+                <article class="stream-item" th:each="m : ${materials}">
+                    <div class="d-flex gap-3">
+                        <span class="stream-icon" th:classappend="${m.kind.name() == 'ANNOUNCEMENT'} ? 'icon-gold' : 'icon-teal'">
+                            <i class="bi" th:classappend="${m.kind.name() == 'ANNOUNCEMENT'} ? 'bi-megaphone' : 'bi-folder2-open'"></i></span>
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="d-flex"><span class="fw-semibold" th:text="${m.title}">Title</span>
+                                <form class="ms-auto" method="post" th:action="@{/instructor/courses/{id}/materials/{mid}/delete(id=${offering.id},mid=${m.id})}"
+                                      data-confirm="Delete this post? Students will no longer see it.">
+                                    <button class="btn btn-sm btn-link text-danger p-0" type="submit" aria-label="Delete"><i class="bi bi-trash"></i></button></form></div>
+                            <div class="small text-secondary mb-2" th:text="${#temporals.format(m.createdAt,'dd MMM yyyy, hh:mm a')}">date</div>
+                            <div class="stream-body" th:if="${m.body}" th:text="${m.body}">Body</div>
+                            <a class="btn btn-sm btn-outline-secondary mt-2" th:if="${m.filePath != null}" th:href="@{/files/materials/{id}(id=${m.id})}">
+                                <i class="bi bi-download me-1"></i><span th:text="${m.fileName}">file</span></a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade" id="t-assign" th:classappend="${tab == 'assignments'} ? 'show active'">
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action d-flex align-items-center gap-2" th:each="a : ${assignments}" th:href="@{/instructor/assignments/{id}(id=${a.id})}">
+                <i class="bi bi-file-earmark-text text-brand fs-5"></i>
+                <div><div class="fw-semibold" th:text="${a.title}">Title</div>
+                    <div class="small text-secondary" th:text="|Due ${#temporals.format(a.dueAt,'dd MMM yyyy, hh:mm a')} &middot; ${a.maxMarks} marks|">due</div></div>
+                <span class="ms-auto small">Submissions <i class="bi bi-chevron-right"></i></span>
+            </a>
+        </div>
+        <th:block th:if="${#lists.isEmpty(assignments)}"><div th:replace="~{fragments/ui :: empty('file-earmark', 'No assignments yet.')}"></div></th:block>
+    </div>
+    <div class="tab-pane fade" id="t-att" th:classappend="${tab == 'attendance'} ? 'show active'">
+        <div class="page-actions">
+            <a class="btn btn-sm btn-outline-success" th:href="@{/instructor/courses/{id}/attendance/export(id=${offering.id})}"><i class="bi bi-file-earmark-excel me-1"></i>Export to Excel</a>
+        </div>
+        <div class="row g-4">
+            <div class="col-xl-6">
+                <div class="card table-card"><div class="card-header fw-semibold">Class sessions</div>
+                    <div class="table-responsive"><table class="table table-sm">
+                        <thead><tr><th>Date</th><th>Class</th><th>Topic</th><th></th></tr></thead>
+                        <tbody><tr th:each="s : ${sessions}">
+                            <td th:text="${#temporals.format(s.classDate,'dd MMM yyyy')}">date</td><td th:text="${s.slot}">1</td>
+                            <td class="small" th:text="${s.topic}">topic</td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/instructor/courses/{id}/attendance/{sid}(id=${offering.id},sid=${s.id})}">Edit</a></td>
+                        </tr><tr th:if="${#lists.isEmpty(sessions)}"><td colspan="4" class="text-secondary text-center py-3">No attendance taken yet.</td></tr></tbody>
+                    </table></div></div>
+            </div>
+            <div class="col-xl-6">
+                <div class="card table-card"><div class="card-header fw-semibold">Student summary</div>
+                    <div class="table-responsive"><table class="table table-sm">
+                        <thead><tr><th>ID</th><th>Name</th><th>P/L/A</th><th>%</th></tr></thead>
+                        <tbody><tr th:each="a : ${attendanceReport}">
+                            <td th:text="${a.enrollment().student.studentId}">S</td><td th:text="${a.enrollment().student.fullName}">N</td>
+                            <td class="small" th:text="|${a.present()}/${a.late()}/${a.absent()}|">p</td>
+                            <td><span th:replace="~{fragments/ui :: attBadge(${a}, ${warning})}"></span></td>
+                        </tr></tbody>
+                    </table></div></div>
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade" id="t-students" th:classappend="${tab == 'students'} ? 'show active'">
+        <div class="card table-card"><div class="table-responsive"><table class="table">
+            <thead><tr><th>#</th><th>Student ID</th><th>Name</th><th>Email</th><th>Registered</th></tr></thead>
+            <tbody><tr th:each="e, st : ${students}">
+                <td th:text="${st.count}">1</td><td class="fw-semibold" th:text="${e.student.studentId}">S</td>
+                <td th:text="${e.student.fullName}">N</td><td class="small"><a th:href="${'mailto:' + e.student.email}" th:text="${e.student.email}">e</a></td>
+                <td class="small" th:text="${#temporals.format(e.enrolledAt,'dd MMM yyyy')}">d</td>
+            </tr><tr th:if="${#lists.isEmpty(students)}"><td colspan="5" class="text-secondary text-center py-4">No students registered yet.</td></tr></tbody>
+        </table></div></div>
+    </div>
+</div>
+</div>
+</body>
+</html>

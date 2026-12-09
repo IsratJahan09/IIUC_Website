@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${ticket.ticketNo + ' - ' + ticket.subject}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions">
+    <a class="btn btn-sm btn-outline-secondary" th:href="@{/support}"><i class="bi bi-arrow-left"></i> Help desk</a>
+    <span class="badge text-bg-light border" th:text="${ticket.category}">C</span>
+    <span class="badge" th:classappend="${ticket.status.name() == 'OPEN'} ? 'text-bg-warning' : (${ticket.status.name() == 'IN_PROGRESS'} ? 'text-bg-info' : 'text-bg-success')" th:text="${ticket.status}">OPEN</span>
+    <form method="post" class="ms-auto d-flex gap-2" th:if="${supportStaff}" th:action="@{/support/{id}/status(id=${ticket.id})}">
+        <select class="form-select form-select-sm" name="status" aria-label="Status">
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == ticket.status}">S</option>
+        </select>
+        <button class="btn btn-sm btn-outline-secondary" type="submit">Update</button>
+    </form>
+</div>
+<div class="d-flex flex-column gap-2 mb-4">
+    <div class="ticket-msg" th:each="m : ${messages}" th:classappend="${#authentication.principal.id == m.author.id} ? 'mine'">
+        <div class="d-flex small mb-1"><span class="fw-semibold" th:text="${m.author.fullName + ' (' + m.author.role.displayName + ')'}">Name</span>
+            <span class="ms-auto text-secondary" th:text="${#temporals.format(m.createdAt,'dd MMM, hh:mm a')}">d</span></div>
+        <div class="stream-body" th:text="${m.body}">Message</div>
+    </div>
+</div>
+<div class="card" th:if="${ticket.status.name() != 'CLOSED'}">
+    <div class="card-body">
+        <form method="post" th:action="@{/support/{id}/reply(id=${ticket.id})}">
+            <label class="form-label" for="body">Reply</label>
+            <textarea class="form-control mb-2" id="body" name="body" rows="3" required maxlength="5000"></textarea>
+            <button class="btn btn-brand" type="submit">Send reply</button>
+        </form>
+    </div>
+</div>
+</div>
+</body>
+</html>

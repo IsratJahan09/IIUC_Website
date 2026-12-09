@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body id="top">
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+
+<main>
+    <section th:replace="~{fragments/layout :: pageHeader('Register', 'Create your University Management System account.')}"></section>
+
+    <section class="section">
+        <div class="container">
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-6 col-lg-4">
+                    <a class="contact-card register-option h-100" th:href="@{/register/student}">
+                        <i class="bi bi-mortarboard contact-icon"></i>
+                        <h2 class="h5 fw-bold">Student</h2>
+                        <p class="small mb-0">For admitted IIUC students.
+                            <span th:unless="${branding.studentAutoApprove}">Your student ID is issued when the
+                            administration approves your account.</span>
+                            <span th:if="${branding.studentAutoApprove}">Your student ID is issued immediately.</span></p>
+                        <span class="contact-action">Register as a student <i class="bi bi-arrow-right"></i></span>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <a class="contact-card register-option h-100" th:href="@{/register/instructor}">
+                        <i class="bi bi-person-video3 contact-icon"></i>
+                        <h2 class="h5 fw-bold">Instructor</h2>
+                        <p class="small mb-0">For teaching faculty. Requires your employee ID and approval by an
+                            administrator.</p>
+                        <span class="contact-action">Register as an instructor <i class="bi bi-arrow-right"></i></span>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <a class="contact-card register-option h-100" th:href="@{/register/staff}">
+                        <i class="bi bi-briefcase contact-icon"></i>
+                        <h2 class="h5 fw-bold">Staff</h2>
+                        <p class="small mb-0">For administrative and finance staff. Requires your employee ID and
+                            approval by an administrator.</p>
+                        <span class="contact-action">Register as staff <i class="bi bi-arrow-right"></i></span>
+                    </a>
+                </div>
+            </div>
+            <p class="text-center text-secondary mt-4 mb-0">
+                Already registered? <a th:href="@{/login}" class="fw-semibold">Sign in</a>
+            </p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

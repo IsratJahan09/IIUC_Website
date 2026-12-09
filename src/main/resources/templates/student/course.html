@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${offering.course.code + ' - ' + offering.course.title}, ~{::#page})}">
+<body>
+<div id="page">
+<section class="course-hero mb-4">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+        <span class="badge" th:text="${offering.semester.name}">Spring</span>
+        <span class="badge" th:text="${'Section ' + offering.section}">A</span>
+        <span class="badge" th:text="${offering.course.credits + ' credits'}">3</span>
+    </div>
+    <h2 class="h4 fw-bold mb-1" th:text="${offering.course.code + ': ' + offering.course.title}">Course</h2>
+    <div class="opacity-75"><i class="bi bi-person-video3 me-1"></i><span th:text="${offering.instructor != null ? offering.instructor.fullName : 'Teacher not assigned'}">T</span>
+        <th:block th:each="s : ${schedules}"> &middot; <span th:text="|${#strings.capitalize(#strings.toLowerCase(s.dayOfWeek.name()))} ${#temporals.format(s.startTime,'hh:mm a')}|">Sat</span></th:block></div>
+</section>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-stream" type="button" role="tab">Stream</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-assign" type="button" role="tab">Assignments
+        <span class="badge text-bg-light border" th:text="${#lists.size(assignments)}">0</span></button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-att" type="button" role="tab">Attendance</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-result" type="button" role="tab">Result</button></li>
+</ul>
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="tab-stream" role="tabpanel">
+        <th:block th:if="${#lists.isEmpty(materials)}"><div th:replace="~{fragments/ui :: empty('chat-square-text', 'Your teacher has not posted anything yet. You will be notified when they do.')}"></div></th:block>
+        <article class="stream-item" th:each="m : ${materials}">
+            <div class="d-flex gap-3">
+                <span class="stream-icon" th:classappend="${m.kind.name() == 'ANNOUNCEMENT'} ? 'icon-gold' : 'icon-teal'">
+                    <i class="bi" th:classappend="${m.kind.name() == 'ANNOUNCEMENT'} ? 'bi-megaphone' : 'bi-folder2-open'"></i></span>
+                <div class="min-w-0 flex-grow-1">
+                    <div class="fw-semibold" th:text="${m.title}">Title</div>
+                    <div class="small text-secondary mb-2" th:text="|${m.kind == T(com.iiuc.ums.coursework.entity.MaterialKind).ANNOUNCEMENT ? 'Announcement' : 'Class material'} &middot; ${#temporals.format(m.createdAt,'dd MMM yyyy, hh:mm a')}|">date</div>
+                    <div class="stream-body" th:if="${m.body}" th:text="${m.body}">Body</div>
+                    <a class="btn btn-sm btn-outline-secondary mt-2" th:if="${m.filePath != null}" th:href="@{/files/materials/{id}(id=${m.id})}">
+                        <i class="bi bi-download me-1"></i><span th:text="${m.fileName}">file.pdf</span></a>
+                </div>
+            </div>
+        </article>
+    </div>
+    <div class="tab-pane fade" id="tab-assign" role="tabpanel">
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action d-flex align-items-center gap-2" th:each="s : ${assignments}"
+               th:href="@{/student/assignments/{id}(id=${s.assignment().id})}">
+                <i class="bi bi-file-earmark-text text-brand fs-5"></i>
+                <div class="min-w-0"><div class="fw-semibold" th:text="${s.assignment().title}">Title</div>
+                    <div class="small text-secondary" th:text="|Due ${#temporals.format(s.assignment().dueAt,'dd MMM yyyy, hh:mm a')} &middot; ${s.assignment().maxMarks} marks|">due</div></div>
+                <span class="ms-auto badge text-bg-info" th:if="${s.submission() != null and s.submission().marks != null}" th:text="|${s.submission().marks}/${s.assignment().maxMarks}|">8/10</span>
+                <span class="ms-auto badge text-bg-success" th:if="${s.submission() != null and s.submission().marks == null}">Submitted</span>
+                <span class="ms-auto badge text-bg-danger" th:if="${s.submission() == null and s.overdue()}">Missing</span>
+                <span class="ms-auto badge text-bg-warning" th:if="${s.submission() == null and !s.overdue()}">To do</span>
+            </a>
+        </div>
+        <th:block th:if="${#lists.isEmpty(assignments)}"><div th:replace="~{fragments/ui :: empty('file-earmark', 'No assignments yet.')}"></div></th:block>
+    </div>
+    <div class="tab-pane fade" id="tab-att" role="tabpanel">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="cgpa-figure" th:text="${attendance.classes() == 0 ? '-' : attendance.percent() + '%'}">90%</span>
+            <span class="small text-secondary" th:text="|${attendance.present()} present, ${attendance.late()} late, ${attendance.absent()} absent of ${attendance.classes()} classes|">summary</span>
+        </div>
+        <div class="table-responsive"><table class="table table-sm">
+            <thead><tr><th>Date</th><th>Class</th><th>Topic</th><th>Status</th></tr></thead>
+            <tbody><tr th:each="r : ${attendanceHistory}">
+                <td th:text="${#temporals.format(r.session.classDate,'dd MMM yyyy')}">date</td>
+                <td th:text="${r.session.slot}">1</td>
+                <td class="small" th:text="${r.session.topic}">topic</td>
+                <td><span class="badge" th:classappend="${r.status.name() == 'ABSENT'} ? 'text-bg-danger' : (${r.status.name() == 'LATE'} ? 'text-bg-warning' : 'text-bg-success')" th:text="${r.status}">P</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(attendanceHistory)}"><td colspan="4" class="text-secondary text-center py-3">No attendance taken yet.</td></tr></tbody>
+        </table></div>
+    </div>
+    <div class="tab-pane fade" id="tab-result" role="tabpanel">
+        <th:block th:if="${result == null}"><div th:replace="~{fragments/ui :: empty('hourglass', 'The result for this course has not been published yet.')}"></div></th:block>
+        <div class="card narrow-card" th:if="${result != null}">
+            <div class="card-body">
+                <dl class="kv">
+                    <dt>Attendance (10)</dt><dd th:text="${result.attendanceMarks}">9</dd>
+                    <dt>Class tests (20)</dt><dd th:text="${result.classTestMarks}">18</dd>
+                    <dt>Mid-term (30)</dt><dd th:text="${result.midMarks}">25</dd>
+                    <dt>Final (40)</dt><dd th:text="${result.finalMarks}">35</dd>
+                    <dt>Total (100)</dt><dd class="fw-bold" th:text="${result.total}">87</dd>
+                    <dt>Grade</dt><dd><span class="grade-pill" th:classappend="${result.letter == 'F'} ? 'grade-F'" th:text="${result.letter}">A+</span>
+                        <span th:text="${'(' + result.gradePoint + ')'}">4.00</span></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

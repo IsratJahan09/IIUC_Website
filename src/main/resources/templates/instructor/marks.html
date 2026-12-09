@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${'Marks: ' + offering.course.code + ' (' + offering.section + ')'}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions">
+    <a class="btn btn-sm btn-outline-secondary" th:href="@{/instructor/courses/{id}(id=${offering.id})}"><i class="bi bi-arrow-left"></i> Course</a>
+    <span class="badge text-bg-light border" th:text="${'Status: ' + offering.resultsStatus}">OPEN</span>
+    <form method="post" class="ms-auto" th:if="${offering.resultsStatus.name() == 'OPEN'}" th:action="@{/instructor/courses/{id}/marks/submit(id=${offering.id})}"
+          data-confirm="Submit the final marks to the Controller of Examinations? You cannot change them afterwards unless the sheet is re-opened.">
+        <button class="btn btn-sm btn-brand" type="submit"><i class="bi bi-send me-1"></i>Submit for publication</button></form>
+</div>
+<p class="small text-secondary">Attendance 10, class tests 20, mid-term 30, final 40 (total 100). Grades follow the UGC scale and are calculated automatically.
+    The attendance column shows each student's recorded class attendance to help you award attendance marks.</p>
+<form method="post" th:action="@{/instructor/courses/{id}/marks(id=${offering.id})}">
+    <div class="card table-card mb-3">
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead><tr><th>Student</th><th>Class att.</th><th>Att (10)</th><th>CT (20)</th><th>Mid (30)</th><th>Final (40)</th><th>Total</th><th>Grade</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${rows}" th:with="eid=${r.enrollment().id}, res=${r.result()}, locked=${offering.resultsStatus.name() != 'OPEN'}">
+                    <td><span class="fw-semibold" th:text="${r.enrollment().student.studentId}">S</span><div class="small" th:text="${r.enrollment().student.fullName}">N</div></td>
+                    <td class="small" th:text="${attendance.get(eid) == null or attendance.get(eid).classes() == 0 ? '-' : attendance.get(eid).percent() + '%'}">90%</td>
+                    <td><input class="form-control form-control-sm marks-input" type="number" min="0" max="10" step="0.5" th:name="${'att_' + eid}" th:value="${res != null ? res.attendanceMarks : ''}" th:disabled="${locked}" aria-label="Attendance marks"></td>
+                    <td><input class="form-control form-control-sm marks-input" type="number" min="0" max="20" step="0.5" th:name="${'ct_' + eid}" th:value="${res != null ? res.classTestMarks : ''}" th:disabled="${locked}" aria-label="Class test marks"></td>
+                    <td><input class="form-control form-control-sm marks-input" type="number" min="0" max="30" step="0.5" th:name="${'mid_' + eid}" th:value="${res != null ? res.midMarks : ''}" th:disabled="${locked}" aria-label="Mid-term marks"></td>
+                    <td><input class="form-control form-control-sm marks-input" type="number" min="0" max="40" step="0.5" th:name="${'fin_' + eid}" th:value="${res != null ? res.finalMarks : ''}" th:disabled="${locked}" aria-label="Final marks"></td>
+                    <td class="fw-semibold" th:text="${res != null and res.total != null ? res.total : '-'}">87</td>
+                    <td><span class="grade-pill" th:if="${res != null and res.letter != null}" th:classappend="${res.letter == 'F'} ? 'grade-F'" th:text="${res.letter}">A+</span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rows)}"><td colspan="8" class="text-center text-secondary py-4">No students registered.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <button class="btn btn-brand" type="submit" th:if="${offering.resultsStatus.name() == 'OPEN' and !#lists.isEmpty(rows)}">Save marks</button>
+</form>
+</div>
+</body>
+</html>

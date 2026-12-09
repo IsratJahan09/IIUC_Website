@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Course registration', ~{::#page})}">
+<body>
+<div id="page">
+<div class="alert alert-info" th:if="${semester == null}">The administration has not opened a semester yet.</div>
+<th:block th:if="${semester != null}">
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-card"><span class="stat-icon icon-blue"><i class="bi bi-calendar-range"></i></span>
+        <div><div class="fw-bold" th:text="${semester.name}">Spring</div>
+            <div class="stat-caption" th:text="|Registration ${#temporals.format(semester.enrollmentStart,'dd MMM')} - ${#temporals.format(semester.enrollmentEnd,'dd MMM')}|">dates</div></div></div></div>
+    <div class="col-md-4"><div class="stat-card"><span class="stat-icon icon-teal"><i class="bi bi-journal-check"></i></span>
+        <div><div class="stat-number" th:text="|${credits} / ${maxCredits}|">0/21</div><div class="stat-caption">Credits registered / allowed</div></div></div></div>
+    <div class="col-md-4"><div class="stat-card"><span class="stat-icon" th:classappend="${open} ? 'icon-teal' : 'icon-grey'"><i class="bi" th:classappend="${open} ? 'bi-unlock' : 'bi-lock'"></i></span>
+        <div><div class="fw-bold" th:text="${open} ? 'Registration open' : 'Registration closed'">Open</div>
+            <div class="stat-caption" th:text="${'Add/drop until ' + #temporals.format(semester.addDropEnd,'dd MMM yyyy')}">add/drop</div></div></div></div>
+</div>
+
+<div class="card table-card mb-4">
+    <div class="card-header fw-semibold">My registered courses</div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Course</th><th>Section</th><th>Teacher</th><th>Credits</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${mine}">
+                <td><a class="fw-semibold" th:href="@{/student/courses/{id}(id=${e.offering.id})}" th:text="${e.offering.course.code}">CSE</a>
+                    <span class="small text-secondary" th:text="${e.offering.course.title}">Title</span></td>
+                <td th:text="${e.offering.section}">A</td>
+                <td th:text="${e.offering.instructor != null ? e.offering.instructor.fullName : '-'}">Teacher</td>
+                <td th:text="${e.offering.course.credits}">3</td>
+                <td class="text-end">
+                    <form method="post" th:if="${dropAllowed}" th:action="@{/student/registration/{id}/drop(id=${e.offering.id})}"
+                          th:data-confirm="|Drop ${e.offering.course.code}? You will lose access to its class materials.|">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Drop</button></form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(mine)}"><td colspan="5" class="text-center text-secondary py-4">Nothing registered yet. Choose from the offered courses below.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="card-header fw-semibold">Courses offered for your program</div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Course</th><th>Sem.</th><th>Section / teacher</th><th>Class times</th><th>Seats</th><th class="text-end"></th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${options}">
+                <td><span class="fw-semibold" th:text="${o.offering().course.code}">CSE</span>
+                    <div class="small text-secondary" th:text="|${o.offering().course.title} (${o.offering().course.credits} cr)|">Title</div>
+                    <div class="small text-danger" th:unless="${#lists.isEmpty(o.missingPrerequisites())}"
+                         th:text="${'Needs: ' + #strings.listJoin(o.missingPrerequisites(), ', ')}">Needs</div></td>
+                <td th:text="${o.levelSemester() > 0 ? o.levelSemester() : '-'}">1</td>
+                <td><span th:text="${o.offering().section}">A</span>
+                    <div class="small text-secondary" th:text="${o.offering().instructor != null ? o.offering().instructor.fullName : 'TBA'}">T</div></td>
+                <td class="small"><div th:each="s : ${o.schedules()}"
+                         th:text="|${#strings.substring(s.dayOfWeek.name(),0,3)} ${#temporals.format(s.startTime,'hh:mm')}-${#temporals.format(s.endTime,'hh:mm a')}|">Sat</div></td>
+                <td><span th:classappend="${o.isFull()} ? 'text-danger fw-semibold'" th:text="${o.isFull()} ? 'Full' : ${o.seatsLeft()} + ' left'">5 left</span></td>
+                <td class="text-end">
+                    <span class="badge text-bg-success" th:if="${o.alreadyEnrolled()}">Registered</span>
+                    <form method="post" th:unless="${o.alreadyEnrolled()}" th:action="@{/student/registration/{id}/enroll(id=${o.offering().id})}">
+                        <button class="btn btn-sm btn-brand" type="submit"
+                                th:disabled="${!open or o.isFull() or !#lists.isEmpty(o.missingPrerequisites())}">Register</button></form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(options)}"><td colspan="6" class="text-center text-secondary py-4">No courses are offered for your program this semester yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white small text-secondary">Prerequisites, seats, time clashes and the credit limit are checked again when you press Register.</div>
+</div>
+</th:block>
+</div>
+</body>
+</html>

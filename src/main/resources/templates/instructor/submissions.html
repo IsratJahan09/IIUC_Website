@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${assignment.title}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions">
+    <a class="btn btn-sm btn-outline-secondary" th:href="@{/instructor/courses/{id}(id=${offering.id},tab='assignments')}"><i class="bi bi-arrow-left"></i> <span th:text="${offering.course.code}">C</span></a>
+    <a class="btn btn-sm btn-outline-brand" th:href="@{/instructor/assignments/{id}/edit(id=${assignment.id})}"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <span class="ms-auto small text-secondary" th:text="|${#lists.size(submissions)} of ${enrolledCount} submitted &middot; due ${#temporals.format(assignment.dueAt,'dd MMM, hh:mm a')}|">x</span>
+</div>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Student</th><th>Submitted</th><th>File</th><th>Marks and feedback</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${submissions}">
+                <td><span class="fw-semibold" th:text="${s.student.studentId}">S</span><div class="small" th:text="${s.student.fullName}">N</div></td>
+                <td class="small"><span th:text="${#temporals.format(s.submittedAt,'dd MMM, hh:mm a')}">d</span>
+                    <span class="badge text-bg-warning" th:if="${s.late}">Late</span>
+                    <div class="text-secondary" th:if="${s.note}" th:text="${s.note}">note</div></td>
+                <td><a class="small" th:href="@{/files/submissions/{id}(id=${s.id})}" th:text="${s.fileName}">file</a></td>
+                <td>
+                    <form method="post" class="d-flex flex-column flex-md-row gap-2" th:action="@{/instructor/submissions/{id}/grade(id=${s.id})}">
+                        <input class="form-control form-control-sm marks-input" type="number" name="marks" min="0" th:max="${assignment.maxMarks}" step="0.5"
+                               th:value="${s.marks}" required aria-label="Marks">
+                        <input class="form-control form-control-sm" name="feedback" maxlength="1000" th:value="${s.feedback}" placeholder="Feedback (optional)" aria-label="Feedback">
+                        <button class="btn btn-sm btn-brand" type="submit">Save</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(submissions)}"><td colspan="4" class="text-center text-secondary py-4">No submissions yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+</html>

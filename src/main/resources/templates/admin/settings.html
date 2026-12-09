@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('System settings', ~{::#page})}">
+<body>
+<div id="page">
+<div class="card narrow-card">
+    <div class="card-header fw-semibold"><i class="bi bi-sliders me-2 text-brand"></i>Academic and finance rules</div>
+    <div class="card-body">
+        <form method="post" th:action="@{/admin/settings}" class="row g-3">
+            <div class="col-md-6" th:each="s : ${settings}">
+                <label class="form-label" th:for="${'setting-' + s.key}" th:text="${s.description != null ? s.description : s.key}">Setting</label>
+                <input class="form-control" type="number" min="0" max="1000" required
+                       th:id="${'setting-' + s.key}" th:name="${'setting.' + s.key}" th:value="${s.value}">
+                <div class="form-text" th:text="${s.key}">key</div>
+            </div>
+            <div class="col-12"><button class="btn btn-brand" type="submit">Save settings</button></div>
+        </form>
+    </div>
+</div>
+</div>
+</body>
+</html>

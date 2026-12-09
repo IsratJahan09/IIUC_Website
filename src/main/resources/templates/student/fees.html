@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Fees & payments', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card table-card mb-4">
+            <div class="card-header fw-semibold"><i class="bi bi-receipt me-2 text-brand"></i>My invoices</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Invoice</th><th>Semester</th><th class="text-end">Payable</th><th class="text-end">Paid</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:each="i : ${invoices}">
+                        <td><a class="fw-semibold" th:href="@{/student/fees/invoices/{id}(id=${i.id})}" th:text="${i.invoiceNo}">INV</a>
+                            <div class="small text-secondary" th:text="${'Due ' + #temporals.format(i.dueDate,'dd MMM yyyy')}">due</div></td>
+                        <td th:text="${i.semester.name}">Spring</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(i.payable,1,'COMMA',2,'POINT')}">0</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(i.paid,1,'COMMA',2,'POINT')}">0</td>
+                        <td><span class="badge" th:classappend="${i.status.name() == 'PAID'} ? 'text-bg-success' : (${i.status.name() == 'PARTIAL'} ? 'text-bg-warning' : 'text-bg-danger')" th:text="${i.status}">UNPAID</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(invoices)}"><td colspan="5" class="text-center text-secondary py-4">No invoices yet. The accounts office issues them after registration.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card table-card">
+            <div class="card-header fw-semibold">Payment history</div>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th>Date</th><th>Method</th><th>Transaction ID</th><th class="text-end">Amount</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${payments}">
+                        <td class="small" th:text="${#temporals.format(p.submittedAt,'dd MMM yyyy')}">date</td>
+                        <td th:text="${p.method}">BKASH</td>
+                        <td class="font-monospace small" th:text="${p.transactionRef}">TX</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(p.amount,1,'COMMA',2,'POINT')}">0</td>
+                        <td><span class="badge" th:classappend="${p.status.name() == 'VERIFIED'} ? 'text-bg-success' : (${p.status.name() == 'REJECTED'} ? 'text-bg-danger' : 'text-bg-warning')"
+                                  th:text="${p.status.name() == 'PENDING_VERIFICATION'} ? 'Being verified' : ${p.status}">S</span>
+                            <div class="small text-danger" th:if="${p.rejectionReason}" th:text="${p.rejectionReason}">reason</div></td>
+                        <td><a class="small" th:if="${p.status.name() == 'VERIFIED'}" th:href="@{/student/fees/receipts/{id}(id=${p.id})}">Receipt</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(payments)}"><td colspan="6" class="text-center text-secondary py-3">No payments.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card">
+            <div class="card-header fw-semibold"><i class="bi bi-phone me-2 text-brand"></i>Report a payment</div>
+            <div class="card-body">
+                <ol class="small ps-3">
+                    <li>Pay through bKash / Nagad / Rocket (merchant payment) or deposit at the university bank account.</li>
+                    <li>Enter the transaction ID exactly as shown in your SMS or bank slip.</li>
+                    <li>The accounts office verifies it against the statement. Your balance changes only after verification.</li>
+                </ol>
+                <form th:object="${form}" method="post" th:action="@{/student/fees/pay}" class="row g-3">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-12">
+                        <label class="form-label" for="invoiceId">Invoice</label>
+                        <select class="form-select" id="invoiceId" th:field="*{invoiceId}" required>
+                            <option value="">Choose...</option>
+                            <option th:each="i : ${invoices}" th:if="${payable.get(i.id).signum() > 0}" th:value="${i.id}"
+                                    th:text="|${i.invoiceNo} (${i.semester.name}) - can pay BDT ${payable.get(i.id)}|">INV</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('invoiceId')}" th:errors="*{invoiceId}">Error</div>
+                    </div>
+                    <div class="col-6">
+    <label class="form-label" for="method">Method</label>
+    <select class="form-select" id="method" th:field="*{method}" required
+            th:classappend="${#fields.hasErrors('method')} ? 'is-invalid'">
+        <option th:each="x : ${methods}" th:value="${x}" th:text="${x}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('method')}" th:errors="*{method}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="amount">Amount (BDT)</label>
+    <input type="number" class="form-control" id="amount" th:field="*{amount}" required min="1" step="0.01"
+           th:classappend="${#fields.hasErrors('amount')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="transactionRef">Transaction ID</label>
+    <input type="text" class="form-control" id="transactionRef" th:field="*{transactionRef}" required maxlength="40" autocomplete="off"
+           th:classappend="${#fields.hasErrors('transactionRef')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('transactionRef')}" th:errors="*{transactionRef}">Error</div>
+</div>
+                    <div class="col-12"><button class="btn btn-brand" type="submit">Submit for verification</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

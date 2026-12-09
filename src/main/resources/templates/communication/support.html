@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Help desk', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card table-card">
+            <div class="card-header d-flex align-items-center">
+                <span class="fw-semibold" th:text="${supportStaff} ? (${showAll} ? 'All tickets' : 'Open tickets') : 'My tickets'">Tickets</span>
+                <a class="small ms-auto" th:if="${supportStaff}" th:href="@{/support(all=${!showAll})}" th:text="${showAll} ? 'Show open only' : 'Show all'">all</a>
+            </div>
+            <div class="list-group list-group-flush">
+                <a class="list-group-item list-group-item-action" th:each="t : ${tickets}" th:href="@{/support/{id}(id=${t.id})}">
+                    <div class="d-flex gap-2"><span class="fw-semibold" th:text="${t.ticketNo + ' - ' + t.subject}">T</span>
+                        <span class="ms-auto badge" th:classappend="${t.status.name() == 'OPEN'} ? 'text-bg-warning' : (${t.status.name() == 'IN_PROGRESS'} ? 'text-bg-info' : 'text-bg-success')" th:text="${t.status}">OPEN</span></div>
+                    <div class="small text-secondary" th:text="|${t.category} &middot; ${t.createdBy.fullName} &middot; ${#temporals.format(t.updatedAt,'dd MMM, hh:mm a')}|">info</div>
+                </a>
+                <div class="list-group-item" th:if="${#lists.isEmpty(tickets)}"><div th:replace="~{fragments/ui :: empty('life-preserver', 'No tickets.')}"></div></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card">
+            <div class="card-header fw-semibold"><i class="bi bi-plus-circle me-2 text-brand"></i>Ask for help</div>
+            <div class="card-body">
+                <form th:object="${form}" method="post" th:action="@{/support}" class="row g-3">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-12">
+                        <label class="form-label" for="category">Topic</label>
+                        <select class="form-select" id="category" th:field="*{category}" required>
+                            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}">c</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+    <label class="form-label" for="subject">Subject</label>
+    <input type="text" class="form-control" id="subject" th:field="*{subject}" required maxlength="200"
+           th:classappend="${#fields.hasErrors('subject')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="message">Describe the problem</label>
+    <textarea class="form-control" id="message" rows="5" th:field="*{message}" required maxlength="5000"
+              th:classappend="${#fields.hasErrors('message')} ? 'is-invalid'"></textarea>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('message')}" th:errors="*{message}">Error</div>
+</div>
+                    <div class="col-12"><button class="btn btn-brand" type="submit">Open ticket</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('My courses', ~{::#page})}">
+<body>
+<div id="page">
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Semester</th><th>Course</th><th>Section</th><th>Students</th><th>Results</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${courses}">
+                <td><span th:text="${o.semester.name}">Spring</span> <span class="badge text-bg-success" th:if="${o.semester.current}">Current</span></td>
+                <td><span class="fw-semibold" th:text="${o.course.code}">CSE</span> <span class="small text-secondary" th:text="${o.course.title}">T</span></td>
+                <td th:text="${o.section}">A</td>
+                <td th:text="${counts.get(o.id)}">30</td>
+                <td><span class="badge text-bg-light border" th:text="${o.resultsStatus}">OPEN</span></td>
+                <td class="text-end"><a class="btn btn-sm btn-brand" th:href="@{/instructor/courses/{id}(id=${o.id})}">Open</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(courses)}"><td colspan="6" class="text-center text-secondary py-4">No sections assigned yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+</html>

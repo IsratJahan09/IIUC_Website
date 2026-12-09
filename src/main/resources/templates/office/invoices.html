@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Invoices', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-3 mb-4">
+    <div class="col-sm-4"><div class="stat-card"><span class="stat-icon icon-teal"><i class="bi bi-cash-coin"></i></span>
+        <div><div class="stat-number" th:text="${#numbers.formatDecimal(summary.collected(),1,'COMMA',2,'POINT')}">0</div><div class="stat-caption">Collected (verified, BDT)</div></div></div></div>
+    <div class="col-sm-4"><div class="stat-card"><span class="stat-icon icon-orange"><i class="bi bi-exclamation-circle"></i></span>
+        <div><div class="stat-number" th:text="${#numbers.formatDecimal(summary.outstanding(),1,'COMMA',2,'POINT')}">0</div><div class="stat-caption">Outstanding (BDT)</div></div></div></div>
+    <div class="col-sm-4"><a class="stat-card stat-link" th:href="@{/office/payments}"><span class="stat-icon icon-gold"><i class="bi bi-patch-question"></i></span>
+        <div><div class="stat-number" th:text="${summary.pendingVerifications()}">0</div><div class="stat-caption">Payments to verify</div></div></a></div>
+</div>
+<div class="page-actions">
+    <form th:replace="~{fragments/ui :: semesterPicker('/office/invoices', ${semesters}, ${semester})}"></form>
+    <form method="post" class="ms-auto" th:if="${semester != null}" th:action="@{/office/invoices/generate}"
+          th:data-confirm="|Generate or update invoices for every student registered in ${semester.name}? Invoices that already have payments are left unchanged.|">
+        <input type="hidden" name="semesterId" th:value="${semester.id}">
+        <button class="btn btn-sm btn-brand" type="submit"><i class="bi bi-receipt me-1"></i>Generate invoices</button>
+    </form>
+</div>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Invoice</th><th>Student</th><th class="text-end">Payable</th><th class="text-end">Paid</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${invoices}">
+                <td class="fw-semibold" th:text="${i.invoiceNo}">INV</td>
+                <td><span th:text="${i.student.studentId}">S</span> <span class="small text-secondary" th:text="${i.student.fullName}">Name</span></td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(i.payable,1,'COMMA',2,'POINT')}">0</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(i.paid,1,'COMMA',2,'POINT')}">0</td>
+                <td class="small" th:text="${#temporals.format(i.dueDate,'dd MMM yyyy')}">date</td>
+                <td><span class="badge" th:classappend="${i.status.name() == 'PAID'} ? 'text-bg-success' : (${i.status.name() == 'PARTIAL'} ? 'text-bg-warning' : 'text-bg-danger')" th:text="${i.status}">UNPAID</span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/office/invoices/{id}(id=${i.id})}">Open</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(invoices)}"><td colspan="7" class="text-center text-secondary py-4">No invoices for this semester. Use "Generate invoices" after registration.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+</html>

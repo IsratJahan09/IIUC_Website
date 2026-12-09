@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Verify payments', ~{::#page})}">
+<body>
+<div id="page">
+<div class="alert alert-info small"><i class="bi bi-shield-check me-1"></i>
+    A payment is only marked paid after you match the transaction ID and amount against the bKash/Nagad/Rocket merchant
+    statement or the bank statement. The student's own submission never changes the balance.</div>
+<div class="card table-card mb-4">
+    <div class="card-header fw-semibold" th:text="|Waiting for verification (${#lists.size(pending)})|">Pending</div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Submitted</th><th>Student</th><th>Invoice</th><th>Method</th><th>Transaction ID</th><th class="text-end">Amount</th><th class="text-end">Decision</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${pending}">
+                <td class="small text-nowrap" th:text="${#temporals.format(p.submittedAt,'dd MMM HH:mm')}">date</td>
+                <td><span th:text="${p.student.studentId}">S</span><div class="small text-secondary" th:text="${p.student.fullName}">Name</div></td>
+                <td><a th:href="@{/office/invoices/{id}(id=${p.invoice.id})}" th:text="${p.invoice.invoiceNo}">INV</a></td>
+                <td th:text="${p.method}">BKASH</td>
+                <td class="font-monospace" th:text="${p.transactionRef}">TX</td>
+                <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(p.amount,1,'COMMA',2,'POINT')}">0</td>
+                <td class="text-end">
+                    <div class="d-flex flex-column flex-md-row gap-2 justify-content-end">
+                        <form method="post" th:action="@{/office/payments/{id}/verify(id=${p.id})}"
+                              th:data-confirm="|Confirm that ${p.method} transaction ${p.transactionRef} for BDT ${p.amount} appears in the statement?|">
+                            <button class="btn btn-sm btn-success text-nowrap" type="submit"><i class="bi bi-check-lg"></i> Verify</button></form>
+                        <form method="post" class="d-flex gap-1" th:action="@{/office/payments/{id}/reject(id=${p.id})}">
+                            <input class="form-control form-control-sm" name="reason" required maxlength="255" placeholder="Reason" aria-label="Rejection reason">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(pending)}"><td colspan="7" class="text-center text-secondary py-4">Nothing to verify.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card table-card">
+    <div class="card-header fw-semibold">Recently processed</div>
+    <div class="table-responsive">
+        <table class="table table-sm">
+            <thead><tr><th>Student</th><th>Method</th><th>Transaction</th><th class="text-end">Amount</th><th>Status</th><th>Receipt</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${recent}">
+                <td th:text="${p.student.studentId}">S</td>
+                <td th:text="${p.method}">BKASH</td>
+                <td class="font-monospace small" th:text="${p.transactionRef}">TX</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(p.amount,1,'COMMA',2,'POINT')}">0</td>
+                <td><span class="badge" th:classappend="${p.status.name() == 'VERIFIED'} ? 'text-bg-success' : (${p.status.name() == 'REJECTED'} ? 'text-bg-danger' : 'text-bg-warning')" th:text="${p.status}">V</span></td>
+                <td><a th:if="${p.receiptNo != null}" th:href="@{/office/payments/{id}/receipt(id=${p.id})}" th:text="${p.receiptNo}">R</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+</html>

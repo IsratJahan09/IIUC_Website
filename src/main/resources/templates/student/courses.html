@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('My courses', ~{::#page})}">
+<body>
+<div id="page">
+<p class="text-secondary small">Your courses grouped by semester. Open a course to see the teacher's announcements, materials,
+    assignments, your attendance and your published result.</p>
+<th:block th:if="${bySemester.isEmpty()}"><div th:replace="~{fragments/ui :: empty('journal', 'You have not registered for any course yet.')}"></div></th:block>
+<section class="mb-4" th:each="entry : ${bySemester}">
+    <h2 class="h6 fw-bold text-brand mb-2"><i class="bi bi-calendar-range me-1"></i><span th:text="${entry.key.name}">Spring</span>
+        <span class="badge text-bg-success ms-1" th:if="${entry.key.current}">Current</span></h2>
+    <div class="row g-3">
+        <div class="col-md-6 col-xl-4" th:each="e : ${entry.value}">
+            <a class="stat-card stat-link flex-column align-items-start" th:href="@{/student/courses/{id}(id=${e.offering.id})}"
+               th:classappend="${e.status.name() == 'DROPPED'} ? 'opacity-50'">
+                <div class="d-flex w-100"><span class="fw-bold text-brand" th:text="${e.offering.course.code}">CSE</span>
+                    <span class="ms-auto badge text-bg-light border" th:text="${'Section ' + e.offering.section}">A</span></div>
+                <div class="fw-semibold" th:text="${e.offering.course.title}">Title</div>
+                <div class="small text-secondary"><i class="bi bi-person-video3 me-1"></i><span th:text="${e.offering.instructor != null ? e.offering.instructor.fullName : 'Teacher not assigned'}">T</span></div>
+                <span class="badge text-bg-secondary" th:if="${e.status.name() == 'DROPPED'}">Dropped</span>
+            </a>
+        </div>
+    </div>
+</section>
+</div>
+</body>
+</html>

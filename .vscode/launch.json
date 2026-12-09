@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "IIUC UMS (reads .env)",
+      "request": "launch",
+      "mainClass": "com.iiuc.ums.UmsApplication",
+      "projectName": "iiuc-ums",
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "THYMELEAF_CACHE": "false"
+      }
+    }
+  ]
+}

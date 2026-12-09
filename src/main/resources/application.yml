@@ -1,0 +1,125 @@
+# =====================================================================
+# IIUC University Management System - configuration
+# Secrets and machine-specific values come from environment variables.
+# See .env.example for the full list. Nothing sensitive is hard-coded.
+# =====================================================================
+spring:
+  application:
+    name: iiuc-ums
+
+  # ---- MySQL -----------------------------------------------------------
+  # From Phase 2 the app needs MySQL at start-up: Flyway creates/updates the
+  # tables before the web server starts. /status still reports DOWN if MySQL
+  # becomes unreachable later.
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/iiuc_ums?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:ums_user}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: ums-pool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 5000     # ms - fail fast instead of hanging the status page
+      validation-timeout: 3000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate            # Flyway owns the schema; Hibernate only checks it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  thymeleaf:
+    cache: ${THYMELEAF_CACHE:true}   # set THYMELEAF_CACHE=false while editing templates
+
+  # ---- Email (Phase 3). Gmail: see README "Gmail App Password". -------------
+  # Leave MAIL_HOST empty to disable sending (messages are then skipped, never logged).
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:true}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
+  # ---- File uploads (photos, course materials, assignments) ----------------
+  servlet:
+    multipart:
+      max-file-size: ${UMS_MAX_UPLOAD_MB:10}MB
+      max-request-size: ${UMS_MAX_UPLOAD_MB:10}MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  tomcat:
+    max-swallow-size: 50MB   # lets the "file too large" page be shown instead of a reset connection
+  error:
+    whitelabel:
+      enabled: false
+    include-stacktrace: never
+    include-message: never
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}   # set true in production (HTTPS)
+
+# ---- University branding and public contact details --------------------
+app:
+  name: International Islamic University Chittagong
+  short-name: IIUC
+  system-name: University Management System
+  motto: Combines Quality with Morality
+  # Put the official logo at src/main/resources/static/images/iiuc-logo.png,
+  # or point UMS_LOGO_URL to another path/URL. A placeholder is shown until then.
+  logo-url: ${UMS_LOGO_URL:/images/iiuc-logo.png}
+  contact:
+    address: Kumira, Chattogram-4318, Bangladesh
+    phone: "+880 9613-230505"
+    phone-link: "+8809613230505"
+    email: info@iiuc.ac.bd
+    academic-email: acad@iiuc.ac.bd
+    website: https://www.iiuc.ac.bd
+    map-url: https://www.google.com/maps/search/?api=1&query=International+Islamic+University+Chittagong+Kumira
+
+  # ---- Security / accounts (Phase 2) -----------------------------------
+  security:
+    # Secret used to sign remember-me cookies. Required; at least 32 characters.
+    remember-me-key: ${UMS_REMEMBER_ME_KEY:}
+    remember-me-days: 14
+  setup:
+    # One-time token for creating the first administrator at /setup.
+    # Required only while no administrator exists; at least 24 characters.
+    token: ${UMS_SETUP_TOKEN:}
+  registration:
+    # false (default): students wait for admin approval; the student ID is generated on approval.
+    # true: students are activated immediately and get their student ID at registration.
+    student-auto-approve: ${UMS_STUDENT_AUTO_APPROVE:false}
+  student-id:
+    prefix: ${UMS_STUDENT_ID_PREFIX:S}   # IDs look like S2600001 (prefix + 2-digit year + 5-digit number)
+  # Public address of the site, used in links inside emails.
+  base-url: ${UMS_BASE_URL:http://localhost:8080}
+  mail:
+    from: ${MAIL_FROM:IIUC UMS <no-reply@localhost>}
+  otp:
+    # Secret for hashing OTPs and verification tokens (32+ random characters).
+    # If empty, a random secret is generated at start-up (codes issued before a restart stop working).
+    secret: ${UMS_OTP_SECRET:}
+  storage:
+    # Uploaded files are stored here, outside the web root, under random names.
+    upload-dir: ${UMS_UPLOAD_DIR:./uploads}
+
+logging:
+  level:
+    com.iiuc.ums: INFO

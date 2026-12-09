@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Notice board', ~{::#page})}">
+<body>
+<div id="page">
+<th:block th:if="${#lists.isEmpty(notices)}"><div th:replace="~{fragments/ui :: empty('pin-angle', 'No notices for you yet.')}"></div></th:block>
+<article class="stream-item" th:each="n : ${notices}">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+        <span class="badge notice-category" th:text="${n.category}">Academic</span>
+        <span class="small text-secondary" th:text="${#temporals.format(n.createdAt,'dd MMM yyyy')}">date</span>
+    </div>
+    <h2 class="h6 fw-bold" th:text="${n.title}">Title</h2>
+    <div class="stream-body small" th:text="${n.body}">Body</div>
+</article>
+</div>
+</body>
+</html>

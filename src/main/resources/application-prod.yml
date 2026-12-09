@@ -1,0 +1,18 @@
+# Production overrides. Activate with SPRING_PROFILES_ACTIVE=prod.
+# Every secret still comes from environment variables (see .env.example).
+spring:
+  thymeleaf:
+    cache: true
+  flyway:
+    # Never wipe or re-baseline a production database automatically.
+    clean-disabled: true
+server:
+  forward-headers-strategy: framework   # behind Nginx/Apache doing HTTPS
+  servlet:
+    session:
+      cookie:
+        secure: true
+logging:
+  level:
+    root: WARN
+    com.iiuc.ums: INFO

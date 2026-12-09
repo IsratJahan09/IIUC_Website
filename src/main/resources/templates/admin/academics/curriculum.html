@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${program.code + ' curriculum'}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions">
+    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/academics/programs}"><i class="bi bi-arrow-left"></i> Programs</a>
+    <span class="text-secondary small" th:text="${program.name}">Program</span>
+</div>
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card table-card">
+            <div class="card-header fw-semibold">Courses by level/semester</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Semester</th><th>Course</th><th>Title</th><th>Credits</th><th class="text-end">Remove</th></tr></thead>
+                    <tbody>
+                    <tr th:each="pc : ${curriculum}">
+                        <td><span class="badge text-bg-light border" th:text="${'Semester ' + pc.levelSemester}">Semester 1</span></td>
+                        <td class="fw-semibold" th:text="${pc.course.code}">CSE-1101</td>
+                        <td th:text="${pc.course.title}">Title</td>
+                        <td th:text="${pc.course.credits}">3</td>
+                        <td class="text-end">
+                            <form method="post" th:action="@{/admin/academics/programs/{id}/curriculum/{row}/remove(id=${program.id},row=${pc.id})}"
+                                  data-confirm="Remove this course from the program curriculum?">
+                                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(curriculum)}"><td colspan="5" class="text-center text-secondary py-4">No courses in this curriculum yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header fw-semibold">Add course</div>
+            <div class="card-body">
+                <form method="post" class="row g-3" th:action="@{/admin/academics/programs/{id}/curriculum(id=${program.id})}">
+                    <div class="col-12">
+                        <label class="form-label" for="courseId">Course</label>
+                        <select class="form-select" id="courseId" name="courseId" required>
+                            <option value="">Choose...</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.code + ' - ' + c.title}">Course</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="levelSemester">Level semester</label>
+                        <input class="form-control" type="number" id="levelSemester" name="levelSemester" min="1"
+                               th:max="${program.durationSemesters}" value="1" required>
+                    </div>
+                    <div class="col-12"><button class="btn btn-brand" type="submit">Add to curriculum</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

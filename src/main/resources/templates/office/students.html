@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Student records', ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions">
+    <form class="d-flex gap-2" method="get" th:action="@{/office/students}">
+        <input class="form-control form-control-sm" type="search" name="q" th:value="${q}" placeholder="Name, email or student ID" aria-label="Search">
+        <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+    </form>
+    <span class="ms-auto small text-secondary" th:text="|${page.totalElements} active students|">0</span>
+</div>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>Mobile</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${page.content}">
+                <td class="fw-semibold" th:text="${u.studentId()}">S2600001</td>
+                <td th:text="${u.fullName()}">Name</td>
+                <td class="small text-break" th:text="${u.email()}">email</td>
+                <td class="small" th:text="${u.phone() != null ? u.phone() : '-'}">phone</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-secondary" sec:authorize="hasRole('ADMIN')"
+                                        th:href="@{/admin/users/{id}(id=${u.id()})}">Open</a></td>
+            </tr>
+            <tr th:if="${page.empty}"><td colspan="5" class="text-center text-secondary py-4">No students found.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between small" th:if="${page.totalPages > 1}">
+        <span th:text="|Page ${page.number + 1} of ${page.totalPages}|">Page</span>
+        <div class="btn-group">
+            <a class="btn btn-sm btn-outline-secondary" th:if="${page.hasPrevious()}" th:href="@{/office/students(page=${page.number - 1},q=${q})}">Previous</a>
+            <a class="btn btn-sm btn-outline-secondary" th:if="${page.hasNext()}" th:href="@{/office/students(page=${page.number + 1},q=${q})}">Next</a>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

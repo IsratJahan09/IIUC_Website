@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Admin dashboard', ~{::#page})}">
+<body>
+<div id="page">
+<section class="welcome-banner mb-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+        <span class="avatar avatar-xl avatar-on-dark" th:text="${me.initials()}">AB</span>
+        <div class="min-w-0">
+            <h2 class="h4 fw-bold mb-1 text-truncate">Assalamu Alaikum, <span th:text="${me.fullName()}">Admin</span></h2>
+            <p class="mb-0 opacity-75" th:text="${semester != null ? 'Current semester: ' + semester.name : 'No current semester set yet'}">Semester</p>
+        </div>
+        <a class="btn btn-accent ms-md-auto" th:if="${stats.pendingRegistrations() > 0}" th:href="@{/admin/users(status='PENDING_APPROVAL')}">
+            <i class="bi bi-hourglass-split me-1"></i><span th:text="|${stats.pendingRegistrations()} waiting for approval|">pending</span></a>
+    </div>
+</section>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/admin/users(role='STUDENT')}"><span class="stat-icon icon-blue"><i class="bi bi-mortarboard"></i></span>
+        <div><div class="stat-number" th:text="${stats.students()}">0</div><div class="stat-caption">Active students</div></div></a></div>
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/admin/users(role='INSTRUCTOR')}"><span class="stat-icon icon-teal"><i class="bi bi-person-video3"></i></span>
+        <div><div class="stat-number" th:text="${stats.instructors()}">0</div><div class="stat-caption">Teachers</div></div></a></div>
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/admin/users(role='STAFF')}"><span class="stat-icon icon-gold"><i class="bi bi-person-badge"></i></span>
+        <div><div class="stat-number" th:text="${stats.staff()}">0</div><div class="stat-caption">Office staff</div></div></a></div>
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/admin/academics/courses}"><span class="stat-icon icon-grey"><i class="bi bi-book"></i></span>
+        <div><div class="stat-number" th:text="${stats.courses()}">0</div><div class="stat-caption">Active courses</div></div></a></div>
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/office/invoices}"><span class="stat-icon icon-teal"><i class="bi bi-cash-coin"></i></span>
+        <div><div class="stat-number" th:text="${#numbers.formatDecimal(stats.collected(),1,'COMMA',2,'POINT')}">0</div><div class="stat-caption">Collected (BDT)</div></div></a></div>
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/office/invoices}"><span class="stat-icon icon-orange"><i class="bi bi-exclamation-circle"></i></span>
+        <div><div class="stat-number" th:text="${#numbers.formatDecimal(stats.outstanding(),1,'COMMA',2,'POINT')}">0</div><div class="stat-caption">Outstanding (BDT)</div></div></a></div>
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/office/payments}"><span class="stat-icon icon-gold"><i class="bi bi-patch-question"></i></span>
+        <div><div class="stat-number" th:text="${stats.pendingPayments()}">0</div><div class="stat-caption">Payments to verify</div></div></a></div>
+    <div class="col-6 col-lg-4 col-xxl-3"><a class="stat-card stat-link" th:href="@{/support}"><span class="stat-icon icon-blue"><i class="bi bi-life-preserver"></i></span>
+        <div><div class="stat-number" th:text="${stats.openTickets()}">0</div><div class="stat-caption">Open help-desk tickets</div></div></a></div>
+</div>
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card">
+            <div class="card-header d-flex"><span class="fw-semibold"><i class="bi bi-list-check me-2 text-brand"></i>Semester setup checklist</span></div>
+            <ol class="list-group list-group-flush list-group-numbered small">
+                <li class="list-group-item"><a th:href="@{/admin/academics/departments}">Departments</a> and <a th:href="@{/admin/academics/programs}">programs</a> with curriculum</li>
+                <li class="list-group-item"><a th:href="@{/admin/academics/semesters}">Create the semester</a> and make it current</li>
+                <li class="list-group-item"><a th:href="@{/admin/academics/courses}">Courses</a>, then <a th:href="@{/admin/offerings}">offer sections and assign teachers</a></li>
+                <li class="list-group-item">Add class times (clashes are checked) &rarr; <a th:href="@{/admin/timetable}">master routine</a></li>
+                <li class="list-group-item">Students register during the registration window; teachers post, take attendance and enter marks</li>
+                <li class="list-group-item"><a th:href="@{/office/invoices}">Generate invoices</a>, <a th:href="@{/office/payments}">verify payments</a></li>
+                <li class="list-group-item"><a th:href="@{/admin/results}">Publish results</a> submitted by teachers</li>
+            </ol>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card">
+            <div class="card-header d-flex"><span class="fw-semibold"><i class="bi bi-activity me-2 text-brand"></i>Recent activity</span>
+                <a class="small ms-auto" th:href="@{/admin/audit}">Audit log</a></div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item small" th:each="a : ${recentActivity}">
+                    <div class="d-flex gap-2"><span class="badge text-bg-light border" th:text="${a.action}">A</span>
+                        <span class="ms-auto text-secondary" th:text="${#temporals.format(a.createdAt,'dd MMM, HH:mm')}">t</span></div>
+                    <div class="text-secondary text-truncate" th:text="${a.actorEmail != null ? a.actorEmail : 'system'}">by</div>
+                </li>
+                <li class="list-group-item small text-secondary" th:if="${#lists.isEmpty(recentActivity)}">No activity yet.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

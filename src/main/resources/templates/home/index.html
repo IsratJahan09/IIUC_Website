@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body id="top">
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+
+<main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7 text-center text-lg-start">
+                    <span class="hero-eyebrow" th:text="${branding.motto}">Motto</span>
+                    <h1 id="hero-title" class="hero-title" th:text="${branding.name}">University</h1>
+                    <p class="hero-lead">
+                        A private university in Chattogram, founded in <span th:text="${foundedYear}">1995</span>,
+                        bringing modern science, business, law and the humanities together with Islamic values.
+                    </p>
+                    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center justify-content-lg-start">
+                        <a class="btn btn-accent btn-lg px-4" href="#programs">
+                            <i class="bi bi-mortarboard me-2"></i>Explore programs
+                        </a>
+                        <a class="btn btn-outline-light btn-lg px-4" th:href="@{/contact}">
+                            <i class="bi bi-chat-dots me-2"></i>Contact us
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-5 text-center">
+                    <div class="hero-emblem">
+                        <img th:replace="~{fragments/layout :: logo('brand-logo-hero')}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 hero-stats">
+                <div class="col-6 col-md-3">
+                    <div class="stat">
+                        <div class="stat-value" th:text="${foundedYear}">1995</div>
+                        <div class="stat-label">Founded</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat">
+                        <div class="stat-value"><span th:text="${campusAcres}">40</span>-acre</div>
+                        <div class="stat-label">Campus at Kumira</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat">
+                        <div class="stat-value" th:text="${facultyCount}">6</div>
+                        <div class="stat-label">Faculties</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat">
+                        <div class="stat-value" th:text="${departmentCount}">15</div>
+                        <div class="stat-label">Departments</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section id="about" class="section" aria-labelledby="about-title">
+        <div class="container">
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-6">
+                    <span class="section-eyebrow">About the university</span>
+                    <h2 id="about-title" class="section-title">Quality education with moral grounding</h2>
+                    <p>
+                        IIUC began on 11 February 1995 as Islamic University Chittagong, established by the
+                        Islamic University Chittagong Trust under the Private Universities Act of 1992. In 2000 it
+                        took its present name, International Islamic University Chittagong.
+                    </p>
+                    <p class="mb-0">
+                        Its permanent campus covers 40 acres of green, hilly land at Kumira, Sitakunda, beside the
+                        Dhaka-Chattogram highway and about 22 km from Chattogram city. Teaching is organised in
+                        <span th:text="${facultyCount}">6</span> faculties and
+                        <span th:text="${departmentCount}">15</span> departments.
+                    </p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="feature-card h-100">
+                                <i class="bi bi-patch-check feature-icon"></i>
+                                <h3 class="h6 fw-bold">Accredited engineering</h3>
+                                <p class="small mb-0">CSE, EEE and CCE degrees are accredited by BAETE, the
+                                    Board of Accreditation for Engineering and Technical Education.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="feature-card h-100">
+                                <i class="bi bi-tree feature-icon"></i>
+                                <h3 class="h6 fw-bold">Green hillside campus</h3>
+                                <p class="small mb-0">A 40-acre permanent campus with academic buildings, a central
+                                    library and student facilities.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="feature-card h-100">
+                                <i class="bi bi-book-half feature-icon"></i>
+                                <h3 class="h6 fw-bold">Values-based learning</h3>
+                                <p class="small mb-0">University-wide courses on ethics and Islamic studies
+                                    complement every degree.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="feature-card h-100">
+                                <i class="bi bi-globe2 feature-icon"></i>
+                                <h3 class="h6 fw-bold">Open to all</h3>
+                                <p class="small mb-0">Admission is open to applicants from Bangladesh and abroad,
+                                    regardless of race or region.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ PROGRAMS ============ -->
+    <section id="programs" class="section section-alt" aria-labelledby="programs-title">
+        <div class="container">
+            <div class="text-center mb-4">
+                <span class="section-eyebrow">Academic programs</span>
+                <h2 id="programs-title" class="section-title">Find your degree</h2>
+                <p class="text-secondary mb-0"><span th:text="${programCount}">20</span> undergraduate and
+                    postgraduate programs across all faculties.</p>
+            </div>
+
+            <ul class="nav nav-pills justify-content-center mb-4 program-tabs" id="programTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="ug-tab" data-bs-toggle="pill" data-bs-target="#ug-pane"
+                            type="button" role="tab" aria-controls="ug-pane" aria-selected="true">
+                        Undergraduate <span class="badge rounded-pill ms-1"
+                                            th:text="${#lists.size(undergraduatePrograms)}">12</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pg-tab" data-bs-toggle="pill" data-bs-target="#pg-pane"
+                            type="button" role="tab" aria-controls="pg-pane" aria-selected="false">
+                        Postgraduate <span class="badge rounded-pill ms-1"
+                                           th:text="${#lists.size(postgraduatePrograms)}">8</span>
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="ug-pane" role="tabpanel" aria-labelledby="ug-tab"
+                     tabindex="0">
+                    <div class="row g-3">
+                        <div class="col-sm-6 col-lg-4" th:each="p : ${undergraduatePrograms}">
+                            <div class="program-card h-100">
+                                <span class="program-abbr" th:text="${p.abbreviation()}">CSE</span>
+                                <h3 class="h6 fw-semibold mb-1" th:text="${p.name()}">Program</h3>
+                                <p class="small text-secondary mb-0">
+                                    <i class="bi bi-building me-1"></i><span th:text="${p.faculty()}">Faculty</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="pg-pane" role="tabpanel" aria-labelledby="pg-tab" tabindex="0">
+                    <div class="row g-3">
+                        <div class="col-sm-6 col-lg-4" th:each="p : ${postgraduatePrograms}">
+                            <div class="program-card h-100">
+                                <span class="program-abbr" th:text="${p.abbreviation()}">MBA</span>
+                                <h3 class="h6 fw-semibold mb-1" th:text="${p.name()}">Program</h3>
+                                <p class="small text-secondary mb-0">
+                                    <i class="bi bi-building me-1"></i><span th:text="${p.faculty()}">Faculty</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-center small text-secondary mt-4 mb-0">
+                For admission requirements and the current program list, see the
+                <a th:href="${branding.website}" target="_blank" rel="noopener noreferrer">official IIUC website</a>.
+            </p>
+        </div>
+    </section>
+
+    <!-- ============ DEPARTMENTS ============ -->
+    <section id="departments" class="section" aria-labelledby="departments-title">
+        <div class="container">
+            <div class="text-center mb-4">
+                <span class="section-eyebrow">Faculties and departments</span>
+                <h2 id="departments-title" class="section-title">Where teaching happens</h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-xl-4" th:each="f : ${faculties}">
+                    <div class="faculty-card h-100">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="faculty-icon"><i class="bi" th:classappend="${'bi-' + f.icon()}"></i></span>
+                            <div>
+                                <h3 class="h6 fw-bold mb-0" th:text="${f.name()}">Faculty</h3>
+                                <small class="text-secondary">
+                                    <span th:text="${#lists.size(f.departments())}">3</span>
+                                    <span th:text="${#lists.size(f.departments()) == 1} ? 'department' : 'departments'">departments</span>
+                                </small>
+                            </div>
+                        </div>
+                        <ul class="list-unstyled department-list mb-0">
+                            <li th:each="d : ${f.departments()}">
+                                <span class="dept-code" th:text="${d.code()}">CSE</span>
+                                <span th:text="${d.name()}">Department</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ NOTICES ============ -->
+    <section id="notices" class="section section-alt" aria-labelledby="notices-title">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+                        <div>
+                            <span class="section-eyebrow">Notices and announcements</span>
+                            <h2 id="notices-title" class="section-title mb-0">Latest updates</h2>
+                        </div>
+                    </div>
+                    <div class="notice-list">
+                        <p class="text-secondary small" th:if="${#lists.isEmpty(notices)}">
+                            No public notices have been published yet.</p>
+                        <article class="notice-item" th:each="n : ${notices}">
+                            <div class="notice-date">
+                                <span class="notice-day" th:text="${#temporals.format(n.publishedOn(), 'dd')}">28</span>
+                                <span class="notice-month" th:text="${#temporals.format(n.publishedOn(), 'MMM yyyy')}">Nov 2026</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="badge notice-category" th:text="${n.category()}">Academic</span>
+                                <h3 class="h6 fw-semibold mt-1 mb-1" th:text="${n.title()}">Title</h3>
+                                <p class="small text-secondary mb-0" th:text="${n.summary()}">Summary</p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="side-card mb-4">
+                        <h3 class="h6 fw-bold"><i class="bi bi-megaphone me-2 text-brand"></i>Notice board</h3>
+                        <p class="small mb-3">Public notices are shown here. Students and teachers see
+                            additional notices for their role after signing in.</p>
+                        <a class="btn btn-outline-brand btn-sm" th:href="@{/login}"><i class="bi bi-box-arrow-in-right me-1"></i>Sign in</a>
+                    </div>
+                    <div class="side-card">
+                        <h3 class="h6 fw-bold"><i class="bi bi-person-lines-fill me-2 text-brand"></i>Academic affairs</h3>
+                        <p class="small mb-3">Questions about registration, examinations or results?</p>
+                        <a class="btn btn-outline-brand btn-sm" th:href="|mailto:${branding.academicEmail}|">
+                            <i class="bi bi-envelope me-1"></i><span th:text="${branding.academicEmail}">email</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section id="contact" class="section" aria-labelledby="contact-title">
+        <div class="container">
+            <div class="text-center mb-4">
+                <span class="section-eyebrow">Get in touch</span>
+                <h2 id="contact-title" class="section-title">Contact information</h2>
+            </div>
+            <div class="row g-3 g-md-4">
+                <div class="col-sm-6 col-lg-3">
+                    <a class="contact-card h-100" th:href="${branding.mapUrl}" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-geo-alt contact-icon"></i>
+                        <h3 class="h6 fw-bold">Campus</h3>
+                        <p class="small mb-0" th:text="${branding.address}">Address</p>
+                        <span class="contact-action">Open in Maps <i class="bi bi-box-arrow-up-right"></i></span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a class="contact-card h-100" th:href="|tel:${branding.phoneLink}|">
+                        <i class="bi bi-telephone contact-icon"></i>
+                        <h3 class="h6 fw-bold">Phone</h3>
+                        <p class="small mb-0" th:text="${branding.phone}">Phone</p>
+                        <span class="contact-action">Call now <i class="bi bi-arrow-right"></i></span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a class="contact-card h-100" th:href="|mailto:${branding.email}|">
+                        <i class="bi bi-envelope contact-icon"></i>
+                        <h3 class="h6 fw-bold">Email</h3>
+                        <p class="small mb-0 text-break" th:text="${branding.email}">Email</p>
+                        <span class="contact-action">Send email <i class="bi bi-arrow-right"></i></span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a class="contact-card h-100" th:href="@{/contact}">
+                        <i class="bi bi-info-circle contact-icon"></i>
+                        <h3 class="h6 fw-bold">All contacts</h3>
+                        <p class="small mb-0">Offices, email addresses and directions.</p>
+                        <span class="contact-action">Contact page <i class="bi bi-arrow-right"></i></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Student dashboard', ~{::#page})}">
+<body>
+<div id="page">
+<section class="welcome-banner mb-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+        <span class="avatar avatar-xl avatar-on-dark" sec:authentication="principal.initial">A</span>
+        <div class="min-w-0">
+            <h2 class="h4 fw-bold mb-1 text-truncate">Assalamu Alaikum, <span th:text="${data.profile().user.fullName}">Student</span></h2>
+            <p class="mb-0 opacity-75">
+                <span th:text="${data.profile().program != null ? data.profile().program.name : 'Program not set'}">Program</span>
+                <th:block th:if="${data.semester() != null}"> &middot; <span th:text="${data.semester().name}">Spring</span></th:block>
+            </p>
+        </div>
+        <div class="ms-md-auto text-md-end">
+            <div class="small opacity-75">Student ID</div>
+            <div class="fs-4 fw-bold student-id" id="student-id" th:text="${data.profile().user.studentId}">S2600001</div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><a class="stat-card stat-link" th:href="@{/student/results}"><span class="stat-icon icon-teal"><i class="bi bi-award"></i></span>
+        <div><div class="stat-number" th:text="${data.transcript().cgpa()}">0.00</div><div class="stat-caption">CGPA</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="stat-card stat-link" th:href="@{/student/registration}"><span class="stat-icon icon-blue"><i class="bi bi-journal-check"></i></span>
+        <div><div class="stat-number" th:text="${data.enrolledCredits()}">0</div><div class="stat-caption">Credits this semester</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="stat-card stat-link" th:href="@{/student/results}"><span class="stat-icon icon-gold"><i class="bi bi-mortarboard"></i></span>
+        <div><div class="stat-number" th:text="${data.transcript().creditsEarned()}">0</div><div class="stat-caption">Credits earned</div></div></a></div>
+    <div class="col-6 col-xl-3"><a class="stat-card stat-link" th:href="@{/student/fees}"><span class="stat-icon icon-orange"><i class="bi bi-cash-coin"></i></span>
+        <div><div class="stat-number" th:text="${#numbers.formatDecimal(data.outstanding(),1,'COMMA',2,'POINT')}">0</div><div class="stat-caption">Dues (BDT)</div></div></a></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center"><i class="bi bi-journal-bookmark me-2 text-brand"></i>
+                <span class="fw-semibold">My courses this semester</span>
+                <a class="small ms-auto" th:href="@{/student/courses}">All courses</a></div>
+            <div class="list-group list-group-flush">
+                <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" th:each="a : ${data.attendance()}"
+                   th:href="@{/student/courses/{id}(id=${a.enrollment().offering.id})}">
+                    <div class="min-w-0">
+                        <div class="fw-semibold" th:text="|${a.enrollment().offering.course.code} - ${a.enrollment().offering.course.title}|">Course</div>
+                        <div class="small text-secondary" th:text="${a.enrollment().offering.instructor != null ? a.enrollment().offering.instructor.fullName : 'Teacher not assigned'}">Teacher</div>
+                    </div>
+                    <span class="ms-auto" th:insert="~{fragments/ui :: attBadge(${a}, ${warning})}"></span>
+                </a>
+            </div>
+            <div class="card-body" th:if="${#lists.isEmpty(data.enrollments())}">
+                <div th:replace="~{fragments/ui :: empty('journal-plus', 'You are not registered for any course this semester.')}"></div>
+                <div class="text-center"><a class="btn btn-brand btn-sm" th:href="@{/student/registration}">Register for courses</a></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="bi bi-file-earmark-text me-2 text-brand"></i><span class="fw-semibold">Assignments</span></div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex align-items-center gap-2" th:each="s : ${data.upcomingAssignments()}">
+                    <a class="min-w-0 text-decoration-none" th:href="@{/student/assignments/{id}(id=${s.assignment().id})}">
+                        <div class="fw-semibold text-truncate" th:text="${s.assignment().title}">Title</div>
+                        <div class="small text-secondary" th:text="|${s.assignment().offering.course.code} &middot; due ${#temporals.format(s.assignment().dueAt,'dd MMM, hh:mm a')}|">due</div>
+                    </a>
+                    <span class="ms-auto badge text-bg-success" th:if="${s.submission() != null}">Submitted</span>
+                    <span class="ms-auto badge text-bg-danger" th:if="${s.submission() == null and s.overdue()}">Missing</span>
+                    <span class="ms-auto badge text-bg-warning" th:if="${s.submission() == null and !s.overdue()}">To do</span>
+                </li>
+                <li class="list-group-item small text-secondary" th:if="${#lists.isEmpty(data.upcomingAssignments())}">No assignments due.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card mb-4">
+            <div class="card-header"><i class="bi bi-megaphone me-2 text-brand"></i><span class="fw-semibold">Latest notices</span>
+                <a class="small float-end" th:href="@{/notices}">Notice board</a></div>
+            <ul class="list-group list-group-flush" th:with="list=${notices}">
+                <li class="list-group-item" th:each="n : ${list}">
+                    <div class="fw-semibold small" th:text="${n.title}">Title</div>
+                    <div class="small text-secondary" th:text="${#temporals.format(n.createdAt,'dd MMM yyyy')}">date</div>
+                </li>
+                <li class="list-group-item small text-secondary" th:if="${#lists.isEmpty(list)}">No notices.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="bi bi-receipt me-2 text-brand"></i><span class="fw-semibold">Recent payments</span></div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item small d-flex" th:each="p : ${data.recentPayments()}">
+                    <span th:text="|${p.method} ${p.transactionRef}|">BKASH</span>
+                    <span class="ms-auto me-2" th:text="${#numbers.formatDecimal(p.amount,1,'COMMA',2,'POINT')}">0</span>
+                    <span class="badge" th:classappend="${p.status.name() == 'VERIFIED'} ? 'text-bg-success' : (${p.status.name() == 'REJECTED'} ? 'text-bg-danger' : 'text-bg-warning')" th:text="${p.status}">S</span>
+                </li>
+                <li class="list-group-item small text-secondary" th:if="${#lists.isEmpty(data.recentPayments())}">No payments yet.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

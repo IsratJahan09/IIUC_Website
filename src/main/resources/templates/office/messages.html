@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Contact messages', ~{::#page})}">
+<body>
+<div id="page">
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Received</th><th>From</th><th>Subject and message</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${messages}" th:classappend="${m.handled} ? 'text-secondary'">
+                <td class="small text-nowrap" th:text="${#temporals.format(m.createdAt,'dd MMM yyyy HH:mm')}">date</td>
+                <td><span th:text="${m.name}">Name</span><div class="small"><a th:href="${'mailto:' + m.email}" th:text="${m.email}">email</a></div></td>
+                <td><div class="fw-semibold" th:text="${m.subject}">Subject</div><div class="small stream-body" th:text="${m.message}">Message</div></td>
+                <td class="text-end">
+                    <form method="post" th:unless="${m.handled}" th:action="@{/office/messages/{id}/handled(id=${m.id})}">
+                        <button class="btn btn-sm btn-outline-success text-nowrap" type="submit"><i class="bi bi-check2"></i> Handled</button></form>
+                    <span class="badge text-bg-light border" th:if="${m.handled}">Handled</span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(messages)}"><td colspan="4" class="text-center text-secondary py-4">No messages.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+</html>

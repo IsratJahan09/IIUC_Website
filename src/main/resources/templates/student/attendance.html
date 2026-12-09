@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('My attendance', ~{::#page})}">
+<body>
+<div id="page">
+<p class="text-secondary small" th:text="|Students need at least ${warning}% attendance in every course. You are alerted automatically if you fall below it.|">rule</p>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Course</th><th>Classes</th><th>Present</th><th>Late</th><th>Absent</th><th>Attendance</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${summaries}">
+                <td><a class="fw-semibold" th:href="@{/student/courses/{id}(id=${a.enrollment().offering.id})}" th:text="${a.enrollment().offering.course.code}">CSE</a>
+                    <span class="small text-secondary" th:text="${a.enrollment().offering.course.title}">Title</span></td>
+                <td th:text="${a.classes()}">10</td><td th:text="${a.present()}">8</td><td th:text="${a.late()}">1</td><td th:text="${a.absent()}">1</td>
+                <td><span th:replace="~{fragments/ui :: attBadge(${a}, ${warning})}"></span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(summaries)}"><td colspan="6" class="text-center text-secondary py-4">No courses this semester.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Courses', ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions">
+    <form class="d-flex flex-wrap gap-2" method="get" th:action="@{/admin/academics/courses}">
+        <input class="form-control form-control-sm" type="search" name="q" th:value="${q}" placeholder="Code or title" aria-label="Search courses">
+        <select class="form-select form-select-sm" name="departmentId" aria-label="Department" data-autosubmit>
+            <option value="">All departments</option>
+            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code}" th:selected="${d.id == departmentId}">CSE</option>
+        </select>
+        <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+    </form>
+    <a class="btn btn-sm btn-brand ms-auto" th:href="@{/admin/academics/courses/new}"><i class="bi bi-plus-lg me-1"></i>New course</a>
+</div>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Code</th><th>Title</th><th>Dept</th><th>Type</th><th>Credits</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${courses.content}">
+                <td class="fw-semibold" th:text="${c.code}">CSE-1101</td>
+                <td th:text="${c.title}">Title</td>
+                <td th:text="${c.department.code}">CSE</td>
+                <td class="small" th:text="${c.courseType}">THEORY</td>
+                <td th:text="${c.credits}">3</td>
+                <td><span class="badge" th:classappend="${c.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${c.active} ? 'Active' : 'Inactive'">Active</span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/academics/courses/{id}(id=${c.id})}">Open</a></td>
+            </tr>
+            <tr th:if="${courses.empty}"><td colspan="7" class="text-center text-secondary py-4">No courses found.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center small" th:if="${courses.totalPages > 1}">
+        <span th:text="|Page ${courses.number + 1} of ${courses.totalPages}|">Page 1</span>
+        <div class="btn-group">
+            <a class="btn btn-sm btn-outline-secondary" th:if="${courses.hasPrevious()}"
+               th:href="@{/admin/academics/courses(page=${courses.number - 1},q=${q},departmentId=${departmentId})}">Previous</a>
+            <a class="btn btn-sm btn-outline-secondary" th:if="${courses.hasNext()}"
+               th:href="@{/admin/academics/courses(page=${courses.number + 1},q=${q},departmentId=${departmentId})}">Next</a>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

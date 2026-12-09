@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Result publication', ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions">
+    <form th:replace="~{fragments/ui :: semesterPicker('/admin/results', ${semesters}, ${semester})}"></form>
+</div>
+<p class="text-secondary small">Teachers enter marks and submit them. Submitted sheets appear here for checking and publication.
+    Students see a grade only after it is published.</p>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Course</th><th>Section</th><th>Teacher</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${offerings}">
+                <td><span class="fw-semibold" th:text="${o.course.code}">CSE</span> <span class="small text-secondary" th:text="${o.course.title}">Title</span></td>
+                <td th:text="${o.section}">A</td>
+                <td th:text="${o.instructor != null ? o.instructor.fullName : '-'}">Teacher</td>
+                <td><span class="badge" th:classappend="${o.resultsStatus.name() == 'PUBLISHED'} ? 'text-bg-success' : (${o.resultsStatus.name() == 'SUBMITTED'} ? 'text-bg-warning' : 'text-bg-light border')"
+                          th:text="${o.resultsStatus}">SUBMITTED</span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/results/{id}(id=${o.id})}">Open sheet</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(offerings)}"><td colspan="5" class="text-center text-secondary py-4">No sections in this semester.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+</html>

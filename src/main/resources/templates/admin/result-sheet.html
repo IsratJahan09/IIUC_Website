@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${'Results: ' + offering.course.code + ' (' + offering.section + ')'}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions">
+    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/results(semesterId=${offering.semester.id})}"><i class="bi bi-arrow-left"></i> All sections</a>
+    <span class="badge text-bg-light border" th:text="${'Status: ' + offering.resultsStatus}">Status</span>
+    <form method="post" th:if="${offering.resultsStatus.name() == 'SUBMITTED'}" th:action="@{/admin/results/{id}/publish(id=${offering.id})}"
+          data-confirm="Publish these results? Every student in this section will be notified by the portal and email.">
+        <button class="btn btn-sm btn-brand" type="submit"><i class="bi bi-send-check me-1"></i>Publish results</button>
+    </form>
+    <form method="post" class="d-flex gap-2" th:if="${offering.resultsStatus.name() != 'OPEN'}" th:action="@{/admin/results/{id}/reopen(id=${offering.id})}"
+          data-confirm="Re-open the sheet so the teacher can correct marks? Published grades will be hidden until republished.">
+        <input class="form-control form-control-sm" name="reason" placeholder="Reason for correction" maxlength="300" required aria-label="Reason">
+        <button class="btn btn-sm btn-outline-danger text-nowrap" type="submit">Re-open</button>
+    </form>
+    <button class="btn btn-sm btn-outline-secondary ms-auto" type="button" data-print><i class="bi bi-printer me-1"></i>Print</button>
+</div>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>ID</th><th>Name</th><th>Att (10)</th><th>CT (20)</th><th>Mid (30)</th><th>Final (40)</th><th>Total</th><th>Grade</th><th>GP</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${rows}">
+                <td th:text="${r.enrollment().student.studentId}">S</td>
+                <td th:text="${r.enrollment().student.fullName}">Name</td>
+                <th:block th:if="${r.result() != null}">
+                    <td th:text="${r.result().attendanceMarks}">9</td>
+                    <td th:text="${r.result().classTestMarks}">18</td>
+                    <td th:text="${r.result().midMarks}">25</td>
+                    <td th:text="${r.result().finalMarks}">35</td>
+                    <td class="fw-semibold" th:text="${r.result().total}">87</td>
+                    <td><span class="grade-pill" th:classappend="${r.result().letter == 'F'} ? 'grade-F'" th:text="${r.result().letter}">A+</span></td>
+                    <td th:text="${r.result().gradePoint}">4.00</td>
+                </th:block>
+                <td colspan="7" class="text-secondary small" th:if="${r.result() == null}">No marks entered</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(rows)}"><td colspan="9" class="text-center text-secondary py-4">No students.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${courseId == null ? 'New course' : 'Course ' + form.code}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions"><a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/academics/courses}"><i class="bi bi-arrow-left"></i> Courses</a></div>
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card">
+            <div class="card-header fw-semibold">Course details</div>
+            <div class="card-body">
+                <form th:object="${form}" method="post" class="row g-3"
+                      th:action="${courseId == null} ? @{/admin/academics/courses/new} : @{/admin/academics/courses/{id}(id=${courseId})}">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-sm-5">
+    <label class="form-label" for="code">Course code</label>
+    <input type="text" class="form-control" id="code" th:field="*{code}" required maxlength="20" placeholder="CSE-1101"
+           th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}">Error</div><div class="form-text">Letters, digits and a dash.</div>
+</div>
+                    <div class="col-sm-3">
+    <label class="form-label" for="credits">Credits</label>
+    <input type="number" class="form-control" id="credits" th:field="*{credits}" required min="0.5" max="6" step="0.5"
+           th:classappend="${#fields.hasErrors('credits')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('credits')}" th:errors="*{credits}">Error</div>
+</div>
+                    <div class="col-sm-4">
+    <label class="form-label" for="courseType">Type</label>
+    <select class="form-select" id="courseType" th:field="*{courseType}" required
+            th:classappend="${#fields.hasErrors('courseType')} ? 'is-invalid'">
+        <option th:each="x : ${types}" th:value="${x}" th:text="${x}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('courseType')}" th:errors="*{courseType}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="title">Title</label>
+    <input type="text" class="form-control" id="title" th:field="*{title}" required maxlength="150"
+           th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="departmentId">Offering department</label>
+    <select class="form-select" id="departmentId" th:field="*{departmentId}" required
+            th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+        <option value="">Choose...</option><option th:each="x : ${departments}" th:value="${x.id}" th:text="${x.code + ' - ' + x.name}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="description">Description (optional)</label>
+    <textarea class="form-control" id="description" rows="3" th:field="*{description}" maxlength="2000"
+              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</div>
+</div>
+                    <div class="col-12">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="active" th:field="*{active}">
+        <label class="form-check-label" for="active">Active (can be offered in new semesters)</label>
+    </div>
+</div>
+                    <div class="col-12"><button class="btn btn-brand" type="submit">Save course</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5" th:if="${courseId != null}">
+        <div class="card">
+            <div class="card-header fw-semibold">Prerequisites</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex align-items-center" th:each="p : ${prerequisites}">
+                    <span><span class="fw-semibold" th:text="${p.prerequisite.code}">CSE-1101</span>
+                        <span class="small text-secondary" th:text="${p.prerequisite.title}">Title</span></span>
+                    <form class="ms-auto" method="post" th:action="@{/admin/academics/courses/{id}/prerequisites/{row}/remove(id=${courseId},row=${p.id})}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                </li>
+                <li class="list-group-item text-secondary small" th:if="${#lists.isEmpty(prerequisites)}">No prerequisites. Students can take this course any time.</li>
+            </ul>
+            <div class="card-body border-top">
+                <form method="post" class="d-flex gap-2" th:action="@{/admin/academics/courses/{id}/prerequisites(id=${courseId})}">
+                    <select class="form-select form-select-sm" name="prerequisiteId" required aria-label="Prerequisite course">
+                        <option value="">Add a prerequisite...</option>
+                        <option th:each="c : ${allCourses}" th:if="${c.id != courseId}" th:value="${c.id}" th:text="${c.code + ' - ' + c.title}">Course</option>
+                    </select>
+                    <button class="btn btn-sm btn-brand" type="submit">Add</button>
+                </form>
+                <p class="form-text mb-0">Students must pass every prerequisite before they can register.</p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

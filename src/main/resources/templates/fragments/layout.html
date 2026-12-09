@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+  Shared page fragments.
+  Usage in a page:
+    <head th:replace="~{fragments/layout :: head('Page title')}"></head>
+    <header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+-->
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b5d3b">
+    <meta name="description"
+          th:content="${branding.name} + ' - ' + ${branding.systemName}">
+    <title th:text="${title} + ' | ' + ${branding.shortName}">IIUC</title>
+    <link rel="icon" type="image/png" th:href="@{/images/favicon.png}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+
+<!-- University logo. Shows the placeholder emblem until static/images/iiuc-logo.png exists (see app.js). -->
+<img th:fragment="logo(sizeClass)" class="brand-logo" th:classappend="${sizeClass}"
+     th:src="@{${branding.logoUrl}}" th:data-fallback="@{${branding.fallbackLogo}}"
+     th:alt="${branding.shortName} + ' logo'">
+
+<!-- Top contact strip + main navigation -->
+<header th:fragment="navbar(active)" class="site-header sticky-top">
+    <div class="topbar d-none d-md-block">
+        <div class="container d-flex align-items-center gap-4 small">
+            <a class="topbar-link" th:href="|tel:${branding.phoneLink}|">
+                <i class="bi bi-telephone me-1"></i><span th:text="${branding.phone}">phone</span>
+            </a>
+            <a class="topbar-link" th:href="|mailto:${branding.email}|">
+                <i class="bi bi-envelope me-1"></i><span th:text="${branding.email}">email</span>
+            </a>
+            <span class="ms-auto topbar-motto fst-italic" th:text="${branding.motto}">Motto</span>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg main-nav" aria-label="Main navigation">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+                <img th:replace="~{fragments/layout :: logo('brand-logo-sm')}">
+                <span class="brand-text">
+                    <span class="brand-short" th:text="${branding.shortName}">IIUC</span>
+                    <span class="brand-long d-none d-sm-block" th:text="${branding.name}">University</span>
+                </span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavMenu"
+                    aria-controls="mainNavMenu" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNavMenu">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'home'} ? 'active'"
+                           th:aria-current="${active == 'home'} ? 'page'" th:href="@{/}">Home</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/#about}">About</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/#programs}">Programs</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/#departments}">Departments</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/#notices}">Notices</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${active == 'contact'} ? 'active'"
+                           th:aria-current="${active == 'contact'} ? 'page'" th:href="@{/contact}">Contact</a>
+                    </li>
+                    <li class="nav-item d-lg-none"><hr class="my-2"></li>
+                    <th:block sec:authorize="!isAuthenticated()">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${active == 'login'} ? 'active'"
+                               th:aria-current="${active == 'login'} ? 'page'" th:href="@{/login}">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-1 mt-2 mt-lg-0">
+                            <a class="btn btn-accent btn-sm px-3" th:href="@{/register}">Register</a>
+                        </li>
+                    </th:block>
+                    <th:block sec:authorize="isAuthenticated()">
+                        <li class="nav-item ms-lg-1 mt-2 mt-lg-0">
+                            <a class="btn btn-accent btn-sm px-3" th:href="@{/dashboard}">
+                                <i class="bi bi-speedometer2 me-1"></i>My dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-1 mt-2 mt-lg-0">
+                            <form th:action="@{/logout}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm px-3">
+                                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    </th:block>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Title band for inner pages -->
+<section th:fragment="pageHeader(title, subtitle)" class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${title}">Page</li>
+            </ol>
+        </nav>
+        <h1 class="display-6 fw-bold mb-1" th:text="${title}">Title</h1>
+        <p class="lead mb-0 opacity-75" th:text="${subtitle}">Subtitle</p>
+    </div>
+</section>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <img th:replace="~{fragments/layout :: logo('brand-logo-sm')}">
+                    <span class="fw-semibold text-white" th:text="${branding.name}">University</span>
+                </div>
+                <p class="small mb-2 footer-muted" th:text="${branding.motto}">Motto</p>
+                <p class="small mb-0 footer-muted" th:text="${branding.systemName}">System</p>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h2 class="footer-heading">Explore</h2>
+                <ul class="list-unstyled footer-links">
+                    <li><a th:href="@{/#about}">About IIUC</a></li>
+                    <li><a th:href="@{/#programs}">Academic programs</a></li>
+                    <li><a th:href="@{/#departments}">Departments</a></li>
+                    <li><a th:href="@{/#notices}">Notices</a></li>
+                    <li><a th:href="@{/status}">System status</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-4">
+                <h2 class="footer-heading">Contact</h2>
+                <ul class="list-unstyled footer-links">
+                    <li><i class="bi bi-geo-alt me-2"></i><span th:text="${branding.address}">Address</span></li>
+                    <li><a th:href="|tel:${branding.phoneLink}|"><i class="bi bi-telephone me-2"></i><span
+                            th:text="${branding.phone}">phone</span></a></li>
+                    <li><a th:href="|mailto:${branding.email}|"><i class="bi bi-envelope me-2"></i><span
+                            th:text="${branding.email}">email</span></a></li>
+                    <li><a th:href="${branding.website}" target="_blank" rel="noopener noreferrer"><i
+                            class="bi bi-globe2 me-2"></i>Official website</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="footer-rule">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-2 small footer-muted">
+            <span>&copy; <span th:text="${branding.currentYear}">2026</span>
+                <span th:text="${branding.name}">University</span>. All rights reserved.</span>
+            <a class="footer-muted" href="#top"><i class="bi bi-arrow-up me-1"></i>Back to top</a>
+        </div>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Reports', ~{::#page})}">
+<body>
+<div id="page">
+<div class="card mb-4 no-print">
+    <div class="card-body">
+        <form method="get" th:action="@{/office/reports}" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small" for="type">Report</label>
+                <select class="form-select" id="type" name="type" required>
+                    <option value="">Choose a report...</option>
+                    <option th:each="t : ${types}" th:value="${t.key}" th:text="${t.value}" th:selected="${t.key == type}">Report</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small" for="rsem">Semester</label>
+                <select class="form-select" id="rsem" name="semesterId">
+                    <option th:each="s : ${semesters}" th:value="${s.id}" th:text="${s.name}" th:selected="${semester != null and s.id == semester.id}">S</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small" for="roff">Section (attendance / assignments)</label>
+                <select class="form-select" id="roff" name="offeringId">
+                    <option value="">All / not needed</option>
+                    <option th:each="o : ${offerings}" th:value="${o.id}" th:text="${o.course.code + ' (' + o.section + ')'}" th:selected="${o.id == offeringId}">O</option>
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-brand w-100" type="submit">Show</button></div>
+        </form>
+    </div>
+</div>
+<div class="card" th:if="${report != null}">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <span class="fw-semibold" th:text="${report.title()}">Report</span>
+        <span class="small text-secondary" th:text="|${#lists.size(report.rows())} rows, generated ${#temporals.format(today,'dd MMM yyyy')}|">rows</span>
+        <div class="ms-auto d-flex gap-2 no-print">
+            <a class="btn btn-sm btn-outline-success" th:href="@{/office/reports/export(type=${type},semesterId=${semester != null ? semester.id : null},offeringId=${offeringId})}">
+                <i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-print><i class="bi bi-file-earmark-pdf me-1"></i>Print / PDF</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+            <thead><tr><th th:each="h : ${report.headers()}" th:text="${h}">H</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${report.rows()}"><td th:each="c : ${r}" th:text="${c}">c</td></tr>
+            <tr th:if="${#lists.isEmpty(report.rows())}"><td th:colspan="${#lists.size(report.headers())}" class="text-center text-secondary py-4">No data.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+</html>

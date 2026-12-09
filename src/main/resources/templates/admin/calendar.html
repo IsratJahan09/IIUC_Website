@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Academic calendar', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card table-card">
+            <div class="card-header fw-semibold"><i class="bi bi-calendar-event me-2 text-brand"></i>Calendar entries</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Date</th><th>Event</th><th>Category</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="e : ${events}">
+                        <td class="small text-nowrap" th:text="${#temporals.format(e.startDate,'dd MMM yyyy') + (e.endDate != null and e.endDate != e.startDate ? ' - ' + #temporals.format(e.endDate,'dd MMM') : '')}">date</td>
+                        <td th:text="${e.title}">Event</td>
+                        <td><span class="badge text-bg-light border" th:text="${e.category}">Exam</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/calendar/{id}/edit(id=${e.id})}">Edit</a>
+                            <form class="d-inline" method="post" th:action="@{/admin/calendar/{id}/delete(id=${e.id})}" data-confirm="Delete this calendar entry?">
+                                <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(events)}"><td colspan="4" class="text-center text-secondary py-4">No entries.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card">
+            <div class="card-header fw-semibold" th:text="${editId != null} ? 'Edit entry' : 'New entry'">New</div>
+            <div class="card-body">
+                <form th:object="${form}" method="post" class="row g-3"
+                      th:action="${editId != null} ? @{/admin/calendar/{id}(id=${editId})} : @{/admin/calendar}">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-12">
+    <label class="form-label" for="title">Title</label>
+    <input type="text" class="form-control" id="title" th:field="*{title}" required maxlength="200"
+           th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="startDate">From</label>
+    <input type="date" class="form-control" id="startDate" th:field="*{startDate}" required
+           th:classappend="${#fields.hasErrors('startDate')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="endDate">To (optional)</label>
+    <input type="date" class="form-control" id="endDate" th:field="*{endDate}" 
+           th:classappend="${#fields.hasErrors('endDate')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}">Error</div>
+</div>
+                    <div class="col-12">
+    <label class="form-label" for="category">Category</label>
+    <input type="text" class="form-control" id="category" th:field="*{category}" required maxlength="40" list="cal-categories"
+           th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">Error</div>
+</div>
+                    <datalist id="cal-categories"><option value="Classes"></option><option value="Registration"></option><option value="Examination"></option><option value="Holiday"></option><option value="Result"></option><option value="Event"></option></datalist>
+                    <div class="col-12">
+    <label class="form-label" for="description">Details (optional)</label>
+    <textarea class="form-control" id="description" rows="3" th:field="*{description}" maxlength="2000"
+              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</div>
+</div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-brand" type="submit">Save</button>
+                        <a class="btn btn-outline-secondary" th:if="${editId != null}" th:href="@{/admin/calendar}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

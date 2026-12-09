@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('My profile', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <img class="profile-photo mb-3" th:if="${profile.user.photoPath != null}" th:src="@{/files/photos/{id}(id=${profile.user.id})}" alt="Profile photo">
+                <span class="avatar avatar-xxl mb-3" th:unless="${profile.user.photoPath != null}" sec:authentication="principal.initial">A</span>
+                <h2 class="h5 fw-bold mb-0" th:text="${profile.user.fullName}">Name</h2>
+                <div class="student-id fw-bold" th:text="${profile.user.studentId}">S</div>
+                <div class="small text-secondary" th:text="${profile.user.email}">email</div>
+                <form class="mt-3 text-start" method="post" enctype="multipart/form-data" th:action="@{/student/profile/photo}">
+                    <label class="form-label small" for="photo">Change photo (JPG/PNG, max 2 MB)</label>
+                    <div class="input-group input-group-sm">
+                        <input class="form-control" type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png" required>
+                        <button class="btn btn-outline-brand" type="submit">Upload</button>
+                    </div>
+                </form>
+            </div>
+            <ul class="list-group list-group-flush small text-start">
+                <li class="list-group-item d-flex justify-content-between"><span class="text-secondary">Program</span>
+                    <span th:text="${profile.program != null ? profile.program.code : '-'}">P</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-secondary">Department</span>
+                    <span th:text="${profile.user.department != null ? profile.user.department.code : '-'}">D</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-secondary">Admission</span>
+                    <span th:text="${profile.admissionDate != null ? #temporals.format(profile.admissionDate,'dd MMM yyyy') : '-'}">date</span></li>
+            </ul>
+            <div class="card-footer bg-white small text-secondary">Name, ID, program and email are managed by the registrar office.</div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header fw-semibold">Personal and guardian information</div>
+            <div class="card-body">
+                <form th:object="${form}" method="post" th:action="@{/student/profile}" class="row g-3">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-md-6">
+    <label class="form-label" for="phone">Mobile</label>
+    <input type="tel" class="form-control" id="phone" th:field="*{phone}" maxlength="14" placeholder="01XXXXXXXXX"
+           th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Error</div>
+</div>
+                    <div class="col-md-6">
+    <label class="form-label" for="dateOfBirth">Date of birth</label>
+    <input type="date" class="form-control" id="dateOfBirth" th:field="*{dateOfBirth}" 
+           th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}">Error</div>
+</div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="gender">Gender</label>
+                        <select class="form-select" id="gender" th:field="*{gender}">
+                            <option value="">Prefer not to say</option><option value="Male">Male</option><option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+    <label class="form-label" for="address">Present address</label>
+    <textarea class="form-control" id="address" rows="2" th:field="*{address}" maxlength="255"
+              th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'"></textarea>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('address')}" th:errors="*{address}">Error</div>
+</div>
+                    <div class="col-md-5">
+    <label class="form-label" for="guardianName">Guardian name</label>
+    <input type="text" class="form-control" id="guardianName" th:field="*{guardianName}" maxlength="120"
+           th:classappend="${#fields.hasErrors('guardianName')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('guardianName')}" th:errors="*{guardianName}">Error</div>
+</div>
+                    <div class="col-md-3">
+    <label class="form-label" for="guardianRelation">Relation</label>
+    <input type="text" class="form-control" id="guardianRelation" th:field="*{guardianRelation}" maxlength="40"
+           th:classappend="${#fields.hasErrors('guardianRelation')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('guardianRelation')}" th:errors="*{guardianRelation}">Error</div>
+</div>
+                    <div class="col-md-4">
+    <label class="form-label" for="guardianPhone">Guardian mobile</label>
+    <input type="tel" class="form-control" id="guardianPhone" th:field="*{guardianPhone}" maxlength="14"
+           th:classappend="${#fields.hasErrors('guardianPhone')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('guardianPhone')}" th:errors="*{guardianPhone}">Error</div>
+</div>
+                    <div class="col-12"><button class="btn btn-brand" type="submit">Save profile</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

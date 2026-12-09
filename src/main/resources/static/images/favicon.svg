@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="University logo placeholder">
+  <!-- Neutral placeholder emblem. Replace by saving the official logo as static/images/iiuc-logo.png -->
+  <circle cx="60" cy="60" r="58" fill="#0b5d3b"/>
+  <circle cx="60" cy="60" r="50" fill="none" stroke="#d4a72c" stroke-width="3"/>
+  <path d="M34 44 L60 36 L86 44 L86 48 L34 48 Z" fill="#d4a72c"/>
+  <path d="M38 52 h44 v22 c-8 -4 -15 -4 -22 0 c-7 -4 -14 -4 -22 0 Z" fill="#ffffff"/>
+  <line x1="60" y1="52" x2="60" y2="74" stroke="#0b5d3b" stroke-width="2"/>
+  <text x="60" y="94" text-anchor="middle" font-family="Georgia, serif" font-size="16"
+        font-weight="700" fill="#ffffff" letter-spacing="2">IIUC</text>
+</svg>

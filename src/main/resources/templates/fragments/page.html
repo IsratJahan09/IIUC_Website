@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!--
+  Layout for every signed-in page. A page only writes its own content:
+
+    <html th:replace="~{fragments/page :: page('Page title', ~{::#page})}">
+    <body><div id="page"> ...page content... </div></body>
+    </html>
+
+  The title may be any expression, e.g. page(${offering.course.code}, ~{::#page}).
+-->
+<html lang="en" th:fragment="page(title, content)" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body class="app-body">
+<a class="visually-hidden-focusable skip-link" href="#main-content">Skip to content</a>
+<div class="app-shell">
+    <aside th:replace="~{fragments/app :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/app :: topbar(${title})}"></header>
+        <main class="app-content" id="main-content">
+            <th:block th:replace="~{fragments/app :: alerts}"></th:block>
+            <th:block th:replace="${content}"></th:block>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/app :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

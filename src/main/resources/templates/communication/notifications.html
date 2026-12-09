@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Notifications', ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions">
+    <span class="small text-secondary" th:text="|${page.totalElements} notifications|">0</span>
+    <form class="ms-auto" method="post" th:action="@{/notifications/read-all}" th:if="${unreadNotifications > 0}">
+        <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-check2-all me-1"></i>Mark all as read</button></form>
+</div>
+<div class="card">
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item notification-item" th:each="n : ${page.content}" th:classappend="${n.readAt == null} ? 'notification-unread'">
+            <form method="post" th:action="@{/notifications/{id}/open(id=${n.id})}">
+                <button type="submit">
+                    <span class="d-flex gap-2"><span class="fw-semibold" th:text="${n.title}">Title</span>
+                        <span class="ms-auto small text-secondary text-nowrap" th:text="${#temporals.format(n.createdAt,'dd MMM, hh:mm a')}">date</span></span>
+                    <span class="d-block small text-secondary" th:text="${n.message}">Message</span>
+                </button>
+            </form>
+        </li>
+        <li class="list-group-item" th:if="${page.empty}"><div th:replace="~{fragments/ui :: empty('bell', 'No notifications yet.')}"></div></li>
+    </ul>
+    <div class="card-footer bg-white d-flex justify-content-between small" th:if="${page.totalPages > 1}">
+        <span th:text="|Page ${page.number + 1} of ${page.totalPages}|">Page</span>
+        <div class="btn-group">
+            <a class="btn btn-sm btn-outline-secondary" th:if="${page.hasPrevious()}" th:href="@{/notifications(page=${page.number - 1})}">Newer</a>
+            <a class="btn btn-sm btn-outline-secondary" th:if="${page.hasNext()}" th:href="@{/notifications(page=${page.number + 1})}">Older</a>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

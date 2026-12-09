@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Account & password', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card text-center">
+            <div class="card-body">
+                <img class="profile-photo mb-3" th:if="${user.photoPath != null}" th:src="@{/files/photos/{id}(id=${user.id})}" alt="Profile photo">
+                <span class="avatar avatar-xxl mb-3" th:unless="${user.photoPath != null}" sec:authentication="principal.initial">A</span>
+                <h2 class="h5 fw-bold mb-0" th:text="${user.fullName}">Name</h2>
+                <div class="small text-secondary" th:text="${user.email}">email</div>
+                <span class="badge role-pill mt-2" th:text="${user.role.displayName}">Role</span>
+                <form class="mt-3 text-start" method="post" enctype="multipart/form-data" th:action="@{/account/photo}">
+                    <label class="form-label small" for="photo">Profile photo (JPG/PNG, max 2 MB)</label>
+                    <div class="input-group input-group-sm">
+                        <input class="form-control" type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png" required>
+                        <button class="btn btn-outline-brand" type="submit">Upload</button>
+                    </div>
+                </form>
+            </div>
+            <ul class="list-group list-group-flush small text-start">
+                <li class="list-group-item d-flex justify-content-between" th:if="${user.studentId != null}"><span class="text-secondary">Student ID</span><span th:text="${user.studentId}">S</span></li>
+                <li class="list-group-item d-flex justify-content-between" th:if="${user.employeeId != null}"><span class="text-secondary">Employee ID</span><span th:text="${user.employeeId}">E</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-secondary">Last sign-in</span>
+                    <span th:text="${user.lastLoginAt != null ? #temporals.format(user.lastLoginAt,'dd MMM yyyy, hh:mm a') : '-'}">d</span></li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header fw-semibold"><i class="bi bi-key me-2 text-brand"></i>Change password</div>
+            <div class="card-body">
+                <form th:object="${passwordForm}" method="post" th:action="@{/account/password}" class="row g-3">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-12">
+                        <label class="form-label" for="currentPassword">Current password</label>
+                        <input class="form-control" type="password" id="currentPassword" th:field="*{currentPassword}" required autocomplete="current-password"
+                               th:classappend="${#fields.hasErrors('currentPassword')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}">e</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="newPassword">New password</label>
+                        <input class="form-control" type="password" id="newPassword" th:field="*{newPassword}" required minlength="8" maxlength="64" autocomplete="new-password"
+                               th:classappend="${#fields.hasErrors('newPassword')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}">e</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="confirmPassword">Confirm new password</label>
+                        <input class="form-control" type="password" id="confirmPassword" th:field="*{confirmPassword}" required autocomplete="new-password"
+                               th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">e</div>
+                    </div>
+                    <p class="form-text col-12 mb-0">8-64 characters with upper-case, lower-case and a digit. You will stay signed in here;
+                        other devices are signed out.</p>
+                    <div class="col-12"><button class="btn btn-brand" type="submit">Change password</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

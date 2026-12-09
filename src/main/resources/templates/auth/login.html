@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body id="top">
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+
+<main class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-5">
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        <img th:replace="~{fragments/layout :: logo('brand-logo-md')}">
+                        <h1 class="h3 fw-bold mt-3 mb-1">Sign in</h1>
+                        <p class="text-secondary mb-0">Students, instructors, staff and administrators</p>
+                    </div>
+
+                    <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Invalid email or password.
+                    </div>
+                    <div th:if="${param.pending}" class="alert alert-warning" role="alert">
+                        <i class="bi bi-hourglass-split me-2"></i>Your registration is waiting for approval by the
+                        university administration. You can sign in once it is approved.
+                    </div>
+                    <div th:if="${param.rejected}" class="alert alert-danger" role="alert">
+                        <i class="bi bi-x-circle me-2"></i>Your registration was not approved. Please contact the
+                        administration for details.
+                    </div>
+                    <div th:if="${param.deactivated}" class="alert alert-danger" role="alert">
+                        <i class="bi bi-lock me-2"></i>This account has been deactivated. Please contact the
+                        administration.
+                    </div>
+                    <div th:if="${param.expired}" class="alert alert-warning" role="alert">
+                        <i class="bi bi-clock-history me-2"></i>Your session has ended. Please sign in again.
+                    </div>
+                    <div th:if="${param.logout}" class="alert alert-info" role="alert">
+                        <i class="bi bi-info-circle me-2"></i>You have been signed out.
+                    </div>
+                    <div th:if="${param.locked}" class="alert alert-danger" role="alert">
+                        <i class="bi bi-shield-lock me-2"></i>Too many wrong passwords. This account is locked for
+                        15 minutes. You can also <a th:href="@{/forgot-password}">reset your password</a>.
+                    </div>
+                    <div th:if="${param.unverified}" class="alert alert-warning" role="alert">
+                        <i class="bi bi-envelope-exclamation me-2"></i>Please verify your email address first using the
+                        link we sent you. <a th:href="@{/verify-email/resend}">Send a new link</a>.
+                    </div>
+                    <div th:if="${param.reset}" class="alert alert-success" role="alert">
+                        <i class="bi bi-check-circle me-2"></i>Your password has been changed. Sign in with the new password.
+                    </div>
+                    <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}">ok</div>
+                    <div th:if="${param.setup}" class="alert alert-success" role="alert">
+                        <i class="bi bi-check-circle me-2"></i>Administrator account created. You can sign in now.
+                    </div>
+
+                    <form th:action="@{/login}" method="post" novalidate class="needs-validation">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email address</label>
+                            <input type="email" class="form-control form-control-lg" id="email" name="email"
+                                   autocomplete="username" required autofocus maxlength="190">
+                            <div class="invalid-feedback">Enter your email address.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group input-group-lg has-validation">
+                                <input type="password" class="form-control" id="password" name="password"
+                                       autocomplete="current-password" required>
+                                <button class="btn btn-outline-secondary" type="button"
+                                        data-toggle-password="password" aria-label="Show password">
+                                    <i class="bi bi-eye"></i></button>
+                                <div class="invalid-feedback">Enter your password.</div>
+                            </div>
+                        </div>
+                        <div class="text-end mb-3 small"><a th:href="@{/forgot-password}">Forgot password?</a></div>
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="remember-me" name="remember-me">
+                            <label class="form-check-label" for="remember-me">
+                                Keep me signed in for 14 days
+                                <span class="d-block small text-secondary">Do not use on shared or public computers.</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-brand btn-lg w-100">Sign in</button>
+                    </form>
+
+                    <p class="text-center text-secondary mt-4 mb-0">
+                        No account yet? <a th:href="@{/register}" class="fw-semibold">Register</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

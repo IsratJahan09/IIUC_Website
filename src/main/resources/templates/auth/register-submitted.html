@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registration received')}"></head>
+<body id="top">
+
+<header th:replace="~{fragments/layout :: navbar(${activeNav})}"></header>
+
+<main class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-6">
+                <div class="notice-panel text-center">
+                    <th:block th:if="${submittedActive}">
+                        <span class="notice-panel-icon"><i class="bi bi-check2-circle"></i></span>
+                        <h1 class="h4 fw-bold mb-2">Your account is ready</h1>
+                        <p class="text-secondary mb-2">Your <span th:text="${submittedRole}">Student</span> account
+                            is active. We have emailed you a verification link: please open it before signing in
+                            (it is valid for 24 hours).</p>
+                        <p th:if="${submittedStudentId}" class="mb-4">
+                            Your student ID is <strong id="student-id" th:text="${submittedStudentId}">S2600001</strong>.
+                        </p>
+                        <a class="btn btn-brand" th:href="@{/login}"><i class="bi bi-box-arrow-in-right me-1"></i>Sign in</a>
+                        <p class="small text-secondary mt-3 mb-0">No email? <a th:href="@{/verify-email/resend}">Resend the link</a>.</p>
+                    </th:block>
+                    <th:block th:unless="${submittedActive}">
+                        <span class="notice-panel-icon"><i class="bi bi-hourglass-split"></i></span>
+                        <h1 class="h4 fw-bold mb-2">Registration received</h1>
+                        <p class="text-secondary mb-4">Your <span th:text="${submittedRole}">Student</span>
+                            registration is waiting for approval by the university administration.
+                            Meanwhile, please open the verification link we emailed you. You can sign in once
+                            your email is verified and the account is approved.</p>
+                        <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+                            <a class="btn btn-brand" th:href="@{/}"><i class="bi bi-house me-1"></i>Back to home</a>
+                            <a class="btn btn-outline-brand" th:href="@{/contact}"><i class="bi bi-envelope me-1"></i>Contact the university</a>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

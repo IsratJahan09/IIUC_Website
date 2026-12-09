@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Results & CGPA', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-3 mb-4">
+    <div class="col-sm-4"><div class="stat-card"><div><div class="cgpa-figure" th:text="${transcript.cgpa()}">3.50</div><div class="stat-caption">CGPA (out of 4.00)</div></div></div></div>
+    <div class="col-sm-4"><div class="stat-card"><div><div class="stat-number" th:text="${transcript.creditsEarned()}">0</div><div class="stat-caption">Credits earned</div></div></div></div>
+    <div class="col-sm-4"><div class="stat-card"><div><div class="stat-number" th:text="${transcript.creditsAttempted()}">0</div><div class="stat-caption">Credits attempted</div></div></div></div>
+</div>
+<div class="page-actions"><a class="btn btn-sm btn-outline-brand" th:href="@{/student/transcript}"><i class="bi bi-file-earmark-text me-1"></i>Printable transcript</a></div>
+<th:block th:if="${#lists.isEmpty(transcript.semesters())}"><div th:replace="~{fragments/ui :: empty('award', 'No results have been published yet.')}"></div></th:block>
+
+<section class="mb-4" th:each="b : ${transcript.semesters()}">
+    <div class="d-flex align-items-center mb-2">
+        <h2 class="h6 fw-bold text-brand mb-0" th:text="${b.semester().name}">Spring</h2>
+        <span class="ms-auto small" th:text="|Credits ${b.credits()} &middot; GPA ${b.gpa()}|">GPA</span>
+    </div>
+    <div class="table-responsive"><table class="table table-sm table-bordered bg-white">
+        <thead><tr><th>Code</th><th>Course title</th><th>Credits</th><th>Grade</th><th>Grade point</th></tr></thead>
+        <tbody><tr th:each="r : ${b.results()}">
+            <td th:text="${r.enrollment.offering.course.code}">CSE</td>
+            <td th:text="${r.enrollment.offering.course.title}">Title</td>
+            <td th:text="${r.enrollment.offering.course.credits}">3</td>
+            <td><span class="grade-pill" th:classappend="${r.letter == 'F'} ? 'grade-F'" th:text="${r.letter}">A</span></td>
+            <td th:text="${r.gradePoint}">3.75</td>
+        </tr></tbody>
+    </table></div>
+</section>
+
+<p class="small text-secondary">UGC grading: A+ 80+, A 75, A- 70, B+ 65, B 60, B- 55, C+ 50, C 45, D 40, F below 40.
+    For a retaken course only the best grade counts in the CGPA.</p>
+</div>
+</body>
+</html>

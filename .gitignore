@@ -1,0 +1,11 @@
+target/
+.env
+*.log
+.idea/
+*.iml
+.vscode/*
+!.vscode/launch.json
+.DS_Store
+
+# Uploaded files (photos, materials, submissions)
+uploads/

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Academic transcript')}"></head>
+<body class="app-body">
+<div class="print-doc">
+    <div class="print-head">
+        <img th:replace="~{fragments/layout :: logo('brand-logo-md')}">
+        <div>
+            <div class="h5 fw-bold mb-0" th:text="${branding.name}">University</div>
+            <div class="small text-secondary">Unofficial academic transcript (grade report)</div>
+        </div>
+    </div>
+    <dl class="kv mb-4">
+        <dt>Name</dt><dd th:text="${profile.user.fullName}">Name</dd>
+        <dt>Student ID</dt><dd th:text="${profile.user.studentId}">S</dd>
+        <dt>Program</dt><dd th:text="${profile.program != null ? profile.program.name : '-'}">Program</dd>
+        <dt>CGPA</dt><dd class="fw-bold" th:text="|${transcript.cgpa()} (credits earned ${transcript.creditsEarned()})|">3.5</dd>
+    </dl>
+
+<section class="mb-4" th:each="b : ${transcript.semesters()}">
+    <div class="d-flex align-items-center mb-2">
+        <h2 class="h6 fw-bold text-brand mb-0" th:text="${b.semester().name}">Spring</h2>
+        <span class="ms-auto small" th:text="|Credits ${b.credits()} &middot; GPA ${b.gpa()}|">GPA</span>
+    </div>
+    <div class="table-responsive"><table class="table table-sm table-bordered bg-white">
+        <thead><tr><th>Code</th><th>Course title</th><th>Credits</th><th>Grade</th><th>Grade point</th></tr></thead>
+        <tbody><tr th:each="r : ${b.results()}">
+            <td th:text="${r.enrollment.offering.course.code}">CSE</td>
+            <td th:text="${r.enrollment.offering.course.title}">Title</td>
+            <td th:text="${r.enrollment.offering.course.credits}">3</td>
+            <td><span class="grade-pill" th:classappend="${r.letter == 'F'} ? 'grade-F'" th:text="${r.letter}">A</span></td>
+            <td th:text="${r.gradePoint}">3.75</td>
+        </tr></tbody>
+    </table></div>
+</section>
+
+    <p class="small text-secondary" th:text="|Generated ${#temporals.format(generatedAt,'dd MMM yyyy, hh:mm a')}. An official transcript is issued by the Controller of Examinations.|">note</p>
+    <div class="d-flex gap-2 no-print">
+        <button class="btn btn-brand" type="button" data-print><i class="bi bi-printer me-1"></i>Print / Save as PDF</button>
+        <a class="btn btn-outline-secondary" th:href="@{/student/results}">Back</a>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

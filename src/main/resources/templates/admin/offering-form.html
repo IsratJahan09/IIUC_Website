@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${offeringId == null ? 'Offer a course' : 'Edit section'}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions"><a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/offerings}"><i class="bi bi-arrow-left"></i> Sections</a></div>
+<div class="card narrow-card">
+    <div class="card-header fw-semibold">Section details</div>
+    <div class="card-body">
+        <form th:object="${form}" method="post" class="row g-3"
+              th:action="${offeringId == null} ? @{/admin/offerings/new} : @{/admin/offerings/{id}/edit(id=${offeringId})}">
+            <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+            <div class="col-md-6">
+    <label class="form-label" for="semesterId">Semester</label>
+    <select class="form-select" id="semesterId" th:field="*{semesterId}" required
+            th:classappend="${#fields.hasErrors('semesterId')} ? 'is-invalid'">
+        <option value="">Choose...</option><option th:each="x : ${semesters}" th:value="${x.id}" th:text="${x.name}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('semesterId')}" th:errors="*{semesterId}">Error</div>
+</div>
+            <div class="col-md-6">
+    <label class="form-label" for="courseId">Course</label>
+    <select class="form-select" id="courseId" th:field="*{courseId}" required
+            th:classappend="${#fields.hasErrors('courseId')} ? 'is-invalid'">
+        <option value="">Choose...</option><option th:each="x : ${courses}" th:value="${x.id}" th:text="${x.code + ' - ' + x.title}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('courseId')}" th:errors="*{courseId}">Error</div>
+</div>
+            <div class="col-4 col-md-2">
+    <label class="form-label" for="section">Section</label>
+    <input type="text" class="form-control" id="section" th:field="*{section}" required maxlength="5"
+           th:classappend="${#fields.hasErrors('section')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('section')}" th:errors="*{section}">Error</div>
+</div>
+            <div class="col-4 col-md-2">
+    <label class="form-label" for="capacity">Seats</label>
+    <input type="number" class="form-control" id="capacity" th:field="*{capacity}" required min="1" max="500"
+           th:classappend="${#fields.hasErrors('capacity')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}">Error</div>
+</div>
+            <div class="col-4 col-md-3">
+    <label class="form-label" for="room">Default room</label>
+    <input type="text" class="form-control" id="room" th:field="*{room}" maxlength="30"
+           th:classappend="${#fields.hasErrors('room')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('room')}" th:errors="*{room}">Error</div>
+</div>
+            <div class="col-md-5">
+    <label class="form-label" for="instructorId">Teacher</label>
+    <select class="form-select" id="instructorId" th:field="*{instructorId}" 
+            th:classappend="${#fields.hasErrors('instructorId')} ? 'is-invalid'">
+        <option value="">Not assigned yet</option><option th:each="x : ${instructors}" th:value="${x.id}" th:text="${x.fullName + (x.designation != null ? ' (' + x.designation + ')' : '')}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('instructorId')}" th:errors="*{instructorId}">Error</div>
+</div>
+            <p class="form-text col-12 mb-0">The assigned teacher sees this section in their portal; students who register for it
+                receive everything the teacher posts (announcements, materials, assignments, attendance and results).</p>
+            <div class="col-12"><button class="btn btn-brand" type="submit">Save section</button></div>
+        </form>
+    </div>
+</div>
+</div>
+</body>
+</html>

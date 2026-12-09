@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${'Receipt ' + payment.receiptNo})}"></head>
+<body class="app-body">
+<div class="print-doc">
+    <div class="print-head">
+        <img th:replace="~{fragments/layout :: logo('brand-logo-md')}">
+        <div>
+            <div class="h5 fw-bold mb-0" th:text="${branding.name}">University</div>
+            <div class="small text-secondary">Money receipt</div>
+        </div>
+        <div class="ms-auto text-end">
+            <div class="fw-bold" th:text="${payment.receiptNo}">RCPT</div>
+            <div class="small text-secondary" th:text="${#temporals.format(payment.verifiedAt,'dd MMM yyyy, hh:mm a')}">date</div>
+        </div>
+    </div>
+    <dl class="kv mb-4">
+        <dt>Received from</dt><dd th:text="${payment.student.fullName}">Name</dd>
+        <dt>Student ID</dt><dd th:text="${payment.student.studentId}">S</dd>
+        <dt>Invoice</dt><dd th:text="${payment.invoice.invoiceNo + ' (' + payment.invoice.semester.name + ')'}">INV</dd>
+        <dt>Method</dt><dd th:text="${payment.method}">BKASH</dd>
+        <dt>Transaction ID</dt><dd class="font-monospace" th:text="${payment.transactionRef}">TX</dd>
+        <dt>Amount</dt><dd class="fs-5 fw-bold" th:text="${'BDT ' + #numbers.formatDecimal(payment.amount,1,'COMMA',2,'POINT')}">BDT</dd>
+        <dt>Invoice balance</dt><dd th:text="${'BDT ' + #numbers.formatDecimal(payment.invoice.payable - payment.invoice.paid,1,'COMMA',2,'POINT')}">0</dd>
+    </dl>
+    <p class="small text-secondary">This receipt was issued after the accounts office verified the transaction.
+        It is computer generated and valid without a signature.</p>
+    <div class="d-flex gap-2 no-print">
+        <button class="btn btn-brand" type="button" data-print><i class="bi bi-printer me-1"></i>Print / Save as PDF</button>
+        <a class="btn btn-outline-secondary" th:href="@{/dashboard}">Back to portal</a>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

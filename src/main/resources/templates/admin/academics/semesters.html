@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Semesters', ~{::#page})}">
+<body>
+<div id="page">
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card table-card">
+            <div class="card-header fw-semibold"><i class="bi bi-calendar-range me-2 text-brand"></i>Semesters</div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Semester</th><th>Classes</th><th>Registration</th><th>Add/drop until</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${semesters}">
+                        <td><span class="fw-semibold" th:text="${s.name}">Spring 2027</span>
+                            <span class="badge text-bg-success ms-1" th:if="${s.current}">Current</span></td>
+                        <td class="small" th:text="|${#temporals.format(s.startDate,'dd MMM yyyy')} - ${#temporals.format(s.endDate,'dd MMM yyyy')}|">dates</td>
+                        <td class="small" th:text="|${#temporals.format(s.enrollmentStart,'dd MMM')} - ${#temporals.format(s.enrollmentEnd,'dd MMM')}|">dates</td>
+                        <td class="small" th:text="${#temporals.format(s.addDropEnd,'dd MMM yyyy')}">date</td>
+                        <td class="text-end text-nowrap">
+                            <form class="d-inline" method="post" th:unless="${s.current}"
+                                  th:action="@{/admin/academics/semesters/{id}/current(id=${s.id})}"
+                                  th:data-confirm="|Make ${s.name} the current semester? Registration, dashboards and invoices will use it.|">
+                                <button class="btn btn-sm btn-outline-brand" type="submit">Make current</button>
+                            </form>
+                            <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/academics/semesters/{id}/edit(id=${s.id})}">Edit</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(semesters)}"><td colspan="5" class="text-center text-secondary py-4">No semesters yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header fw-semibold" th:text="${editId != null} ? 'Edit semester' : 'Add semester'">Add semester</div>
+            <div class="card-body">
+                <form th:object="${form}" method="post" class="row g-3"
+                      th:action="${editId != null} ? @{/admin/academics/semesters/{id}(id=${editId})} : @{/admin/academics/semesters}">
+                    <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+                    <div class="col-12">
+    <label class="form-label" for="name">Name</label>
+    <input type="text" class="form-control" id="name" th:field="*{name}" required maxlength="60" placeholder="Spring 2027"
+           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="startDate">Classes start</label>
+    <input type="date" class="form-control" id="startDate" th:field="*{startDate}" required
+           th:classappend="${#fields.hasErrors('startDate')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="endDate">Semester ends</label>
+    <input type="date" class="form-control" id="endDate" th:field="*{endDate}" required
+           th:classappend="${#fields.hasErrors('endDate')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="enrollmentStart">Registration opens</label>
+    <input type="date" class="form-control" id="enrollmentStart" th:field="*{enrollmentStart}" required
+           th:classappend="${#fields.hasErrors('enrollmentStart')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('enrollmentStart')}" th:errors="*{enrollmentStart}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="enrollmentEnd">Registration closes</label>
+    <input type="date" class="form-control" id="enrollmentEnd" th:field="*{enrollmentEnd}" required
+           th:classappend="${#fields.hasErrors('enrollmentEnd')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('enrollmentEnd')}" th:errors="*{enrollmentEnd}">Error</div>
+</div>
+                    <div class="col-6">
+    <label class="form-label" for="addDropEnd">Add/drop deadline</label>
+    <input type="date" class="form-control" id="addDropEnd" th:field="*{addDropEnd}" required
+           th:classappend="${#fields.hasErrors('addDropEnd')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('addDropEnd')}" th:errors="*{addDropEnd}">Error</div>
+</div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-brand" type="submit">Save</button>
+                        <a class="btn btn-outline-secondary" th:if="${editId != null}" th:href="@{/admin/academics/semesters}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

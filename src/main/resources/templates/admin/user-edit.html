@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Edit account', ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions"><a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/users/{id}(id=${user.id()})}"><i class="bi bi-arrow-left"></i> Account</a>
+    <span class="small text-secondary" th:text="${user.email() + ' - ' + user.role().displayName}">email</span></div>
+<div class="card narrow-card">
+    <div class="card-header fw-semibold">Account details</div>
+    <div class="card-body">
+        <form th:object="${form}" method="post" th:action="@{/admin/users/{id}/edit(id=${user.id()})}" class="row g-3">
+            <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+            <div class="col-md-7">
+    <label class="form-label" for="fullName">Full name</label>
+    <input type="text" class="form-control" id="fullName" th:field="*{fullName}" required maxlength="120"
+           th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Error</div>
+</div>
+            <div class="col-md-5">
+    <label class="form-label" for="phone">Mobile</label>
+    <input type="tel" class="form-control" id="phone" th:field="*{phone}" maxlength="14"
+           th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Error</div>
+</div>
+            <div class="col-md-6">
+    <label class="form-label" for="departmentId">Department</label>
+    <select class="form-select" id="departmentId" th:field="*{departmentId}" 
+            th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+        <option value="">Not set</option><option th:each="x : ${departments}" th:value="${x.id}" th:text="${x.code + ' - ' + x.name}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}">Error</div>
+</div>
+            <th:block th:if="${user.role().name() == 'STUDENT'}">
+            <div class="col-md-6">
+    <label class="form-label" for="programId">Program</label>
+    <select class="form-select" id="programId" th:field="*{programId}" 
+            th:classappend="${#fields.hasErrors('programId')} ? 'is-invalid'">
+        <option value="">Not set</option><option th:each="x : ${programs}" th:value="${x.id}" th:text="${x.code + ' - ' + x.name}">Option</option>
+    </select>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('programId')}" th:errors="*{programId}">Error</div>
+</div>
+            <div class="col-md-4">
+    <label class="form-label" for="admissionDate">Admission date</label>
+    <input type="date" class="form-control" id="admissionDate" th:field="*{admissionDate}" 
+           th:classappend="${#fields.hasErrors('admissionDate')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('admissionDate')}" th:errors="*{admissionDate}">Error</div>
+</div>
+            </th:block>
+            <th:block th:unless="${user.role().name() == 'STUDENT'}">
+            <div class="col-md-6">
+    <label class="form-label" for="designation">Designation</label>
+    <input type="text" class="form-control" id="designation" th:field="*{designation}" maxlength="80"
+           th:classappend="${#fields.hasErrors('designation')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('designation')}" th:errors="*{designation}">Error</div>
+</div>
+            </th:block>
+            <div class="col-12"><button class="btn btn-brand" type="submit">Save changes</button></div>
+        </form>
+    </div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Local MySQL 8 for development.
+#   cp .env.example .env   (edit passwords)
+#   docker compose up -d            (MySQL + Mailpit test inbox)
+# Docker Compose reads .env from this folder automatically.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: iiuc-ums-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: iiuc_ums
+      MYSQL_USER: ${DB_USERNAME:-ums_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      TZ: UTC
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3306:3306"
+    volumes:
+      - ums-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Local "fake" mail server: catches every email the app sends (verification links, OTP codes).
+  # Inbox: http://localhost:8025   SMTP: localhost:1025 (no login, no TLS). Never use in production.
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: iiuc-ums-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  ums-mysql-data:

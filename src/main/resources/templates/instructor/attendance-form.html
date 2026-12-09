@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${'Attendance: ' + offering.course.code + ' (' + offering.section + ')'}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions"><a class="btn btn-sm btn-outline-secondary" th:href="@{/instructor/courses/{id}(id=${offering.id},tab='attendance')}"><i class="bi bi-arrow-left"></i> Back</a></div>
+<form method="post" th:action="${session == null} ? @{/instructor/courses/{id}/attendance(id=${offering.id})} : @{/instructor/courses/{id}/attendance/{sid}(id=${offering.id},sid=${session.id})}">
+    <div class="card mb-3">
+        <div class="card-body row g-3">
+            <div class="col-sm-4">
+                <label class="form-label small" for="classDate">Class date</label>
+                <input class="form-control" type="date" id="classDate" name="classDate" required
+                       th:value="${session != null ? session.classDate : today}" th:disabled="${session != null}">
+            </div>
+            <div class="col-sm-2">
+                <label class="form-label small" for="slot">Class no.</label>
+                <select class="form-select" id="slot" name="slot" th:disabled="${session != null}">
+                    <option th:each="n : ${#numbers.sequence(1,4)}" th:value="${n}" th:text="${n}" th:selected="${session != null and session.slot == n}">1</option>
+                </select>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label small" for="topic">Topic covered (optional)</label>
+                <input class="form-control" id="topic" name="topic" maxlength="200" th:value="${session != null ? session.topic : ''}">
+            </div>
+        </div>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-sm btn-outline-success" type="button" data-mark-all="PRESENT">All present</button>
+        <button class="btn btn-sm btn-outline-danger" type="button" data-mark-all="ABSENT">All absent</button>
+    </div>
+    <div class="card table-card mb-3">
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>ID</th><th>Name</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${students}" th:with="current=${marks.get(e.id) != null ? marks.get(e.id).name() : 'PRESENT'}">
+                    <td class="fw-semibold" th:text="${e.student.studentId}">S</td>
+                    <td th:text="${e.student.fullName}">N</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group" th:aria-label="${'Status of ' + e.student.fullName}">
+                            <th:block th:each="st : ${statuses}">
+                                <input type="radio" class="btn-check" th:name="${'status_' + e.id}" th:value="${st}" th:id="${'s' + e.id + st}"
+                                       th:checked="${st.name() == current}">
+                                <label class="btn" th:for="${'s' + e.id + st}" th:text="${#strings.capitalize(#strings.toLowerCase(st.name()))}"
+                                       th:classappend="${st.name() == 'PRESENT'} ? 'btn-outline-success' : (${st.name() == 'LATE'} ? 'btn-outline-warning' : 'btn-outline-danger')">P</label>
+                            </th:block>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(students)}"><td colspan="3" class="text-center text-secondary py-4">No students registered.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <button class="btn btn-brand" type="submit" th:disabled="${#lists.isEmpty(students)}">Save attendance</button>
+</form>
+</div>
+</body>
+</html>

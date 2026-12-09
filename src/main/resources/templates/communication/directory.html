@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Faculty & staff directory', ~{::#page})}">
+<body>
+<div id="page">
+<p class="small text-secondary">Teachers and office staff. Email addresses are shown to signed-in members only.</p>
+<div class="row g-3">
+    <div class="col-md-6 col-xl-4" th:each="p : ${people}">
+        <div class="stat-card">
+            <img class="profile-photo" th:if="${p.photoPath != null}" th:src="@{/files/photos/{id}(id=${p.id})}" alt="">
+            <span class="avatar avatar-xl" th:unless="${p.photoPath != null}" th:text="${#strings.substring(p.fullName,0,1)}">A</span>
+            <div class="min-w-0">
+                <div class="fw-semibold text-truncate" th:text="${p.fullName}">Name</div>
+                <div class="small text-secondary" th:text="${(p.designation != null ? p.designation : p.role.displayName) + (p.department != null ? ', ' + p.department.code : '')}">Lecturer</div>
+                <a class="small text-break" th:href="${'mailto:' + p.email}" th:text="${p.email}">email</a>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

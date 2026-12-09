@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Small reusable widgets for signed-in pages. -->
+<body>
+
+<!-- Weekly class routine. week: Map<DayOfWeek, List<TimetableEntry>>, days: ordered week (Saturday first). -->
+<div th:fragment="timetable(week, days, linkPrefix)" class="routine">
+    <p class="text-secondary small mb-0" th:if="${week == null or week.isEmpty()}">No classes scheduled.</p>
+    <div class="routine-day" th:each="day : ${days}" th:if="${week != null and week.get(day) != null}">
+        <div class="routine-day-name" th:text="${#strings.capitalize(#strings.toLowerCase(day.name()))}">Saturday</div>
+        <div class="routine-slots">
+            <a class="routine-slot" th:each="e : ${week.get(day)}"
+               th:href="${linkPrefix != null} ? @{${linkPrefix + e.offering().id}} : null">
+                <span class="routine-time"
+                      th:text="|${#temporals.format(e.start(), 'hh:mm a')} - ${#temporals.format(e.end(), 'hh:mm a')}|">08:30</span>
+                <span class="fw-semibold" th:text="|${e.offering().course.code} (${e.offering().section})|">CSE-1101 (A)</span>
+                <span class="small text-secondary text-truncate" th:text="${e.offering().course.title}">Title</span>
+                <span class="small"><i class="bi bi-geo-alt"></i> <span th:text="${e.room() != null ? e.room() : 'TBA'}">Room</span>
+                    <th:block th:if="${e.offering().instructor != null}"> &middot;
+                        <span th:text="${e.offering().instructor.fullName}">Teacher</span></th:block></span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Semester chooser (GET form). -->
+<form th:fragment="semesterPicker(action, semesters, current)" class="d-flex gap-2 align-items-center" method="get"
+      th:action="@{${action}}">
+    <label class="small text-secondary text-nowrap" for="semesterId">Semester</label>
+    <select class="form-select form-select-sm" id="semesterId" name="semesterId" data-autosubmit>
+        <option th:each="s : ${semesters}" th:value="${s.id}" th:text="${s.name} + ${s.current ? ' (current)' : ''}"
+                th:selected="${current != null and s.id == current.id}">Spring 2027</option>
+    </select>
+    <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">Show</button></noscript>
+</form>
+
+<!-- Empty state -->
+<div th:fragment="empty(icon, text)" class="empty-state">
+    <i class="bi" th:classappend="${'bi-' + icon}"></i>
+    <p class="mb-0" th:text="${text}">Nothing here yet.</p>
+</div>
+
+<!-- Attendance percentage badge -->
+<span th:fragment="attBadge(summary, warning)" class="badge"
+      th:classappend="${summary.classes() == 0} ? 'text-bg-light border' : (${summary.percent().intValue() < warning} ? 'text-bg-danger' : 'text-bg-success')"
+      th:text="${summary.classes() == 0} ? 'No classes yet' : |${summary.percent()}%|">90%</span>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page('Master class routine', ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions">
+    <form th:replace="~{fragments/ui :: semesterPicker('/admin/timetable', ${semesters}, ${semester})}"></form>
+    <button class="btn btn-sm btn-outline-secondary ms-auto no-print" type="button" data-print><i class="bi bi-printer me-1"></i>Print</button>
+</div>
+<div th:replace="~{fragments/ui :: timetable(${week}, ${days}, '/admin/offerings/')}"></div>
+</div>
+</body>
+</html>

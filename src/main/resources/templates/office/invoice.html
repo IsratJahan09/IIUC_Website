@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${'Invoice ' + invoice.invoiceNo}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions"><a class="btn btn-sm btn-outline-secondary" th:href="@{/office/invoices(semesterId=${invoice.semester.id})}"><i class="bi bi-arrow-left"></i> Invoices</a></div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex align-items-center">
+                <span class="fw-semibold" th:text="${'Invoice ' + invoice.invoiceNo}">Invoice</span>
+                <span class="badge ms-auto" th:classappend="${invoice.status.name() == 'PAID'} ? 'text-bg-success' : (${invoice.status.name() == 'PARTIAL'} ? 'text-bg-warning' : 'text-bg-danger')" th:text="${invoice.status}">UNPAID</span>
+            </div>
+            <div class="card-body">
+                <dl class="kv mb-3">
+                    <dt>Student</dt><dd th:text="${invoice.student.fullName + ' (' + invoice.student.studentId + ')'}">Name</dd>
+                    <dt>Semester</dt><dd th:text="${invoice.semester.name}">Spring</dd>
+                    <dt>Due date</dt><dd th:text="${#temporals.format(invoice.dueDate,'dd MMM yyyy')}">date</dd>
+                </dl>
+                <table class="table table-sm">
+                    <tbody>
+                    <tr th:each="l : ${lines}"><td th:text="${l.description}">Tuition</td><td class="text-end" th:text="${#numbers.formatDecimal(l.amount,1,'COMMA',2,'POINT')}">0</td></tr>
+                    </tbody>
+                    <tfoot>
+                    <tr><th>Gross</th><th class="text-end" th:text="${#numbers.formatDecimal(invoice.gross,1,'COMMA',2,'POINT')}">0</th></tr>
+                    <tr><td>Waiver / discount</td><td class="text-end" th:text="${'- ' + #numbers.formatDecimal(invoice.discount,1,'COMMA',2,'POINT')}">0</td></tr>
+                    <tr><th>Payable</th><th class="text-end" th:text="${#numbers.formatDecimal(invoice.payable,1,'COMMA',2,'POINT')}">0</th></tr>
+                    <tr><td>Paid (verified)</td><td class="text-end" th:text="${#numbers.formatDecimal(invoice.paid,1,'COMMA',2,'POINT')}">0</td></tr>
+                    <tr class="table-light"><th>Balance</th><th class="text-end" th:text="${#numbers.formatDecimal(invoice.payable - invoice.paid,1,'COMMA',2,'POINT')}">0</th></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header fw-semibold">Payments on this invoice</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item small" th:each="p : ${payments}">
+                    <div class="d-flex"><span class="fw-semibold" th:text="${p.method + ' ' + p.transactionRef}">BKASH</span>
+                        <span class="ms-auto" th:text="${#numbers.formatDecimal(p.amount,1,'COMMA',2,'POINT')}">0</span></div>
+                    <div class="d-flex text-secondary"><span th:text="${#temporals.format(p.submittedAt,'dd MMM yyyy HH:mm')}">date</span>
+                        <span class="ms-auto badge" th:classappend="${p.status.name() == 'VERIFIED'} ? 'text-bg-success' : (${p.status.name() == 'REJECTED'} ? 'text-bg-danger' : 'text-bg-warning')" th:text="${p.status}">PENDING</span></div>
+                    <div class="text-danger" th:if="${p.rejectionReason != null}" th:text="${'Reason: ' + p.rejectionReason}">reason</div>
+                    <a class="small" th:if="${p.status.name() == 'VERIFIED'}" th:href="@{/office/payments/{id}/receipt(id=${p.id})}">Receipt</a>
+                </li>
+                <li class="list-group-item small text-secondary" th:if="${#lists.isEmpty(payments)}">No payments yet.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

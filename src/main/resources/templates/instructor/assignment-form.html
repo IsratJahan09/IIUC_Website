@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/page :: page(${assignmentId == null ? 'New assignment' : 'Edit assignment'}, ~{::#page})}">
+<body>
+<div id="page">
+<div class="page-actions"><a class="btn btn-sm btn-outline-secondary" th:href="@{/instructor/courses/{id}(id=${offering.id},tab='assignments')}">
+    <i class="bi bi-arrow-left"></i> <span th:text="${offering.course.code + ' (' + offering.section + ')'}">Course</span></a></div>
+<div class="card narrow-card">
+    <div class="card-header fw-semibold">Assignment</div>
+    <div class="card-body">
+        <form th:object="${form}" method="post" enctype="multipart/form-data" class="row g-3"
+              th:action="${assignmentId == null} ? @{/instructor/courses/{id}/assignments(id=${offering.id})} : @{/instructor/courses/{id}/assignments/{aid}(id=${offering.id},aid=${assignmentId})}">
+            <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+            <div class="col-12">
+    <label class="form-label" for="title">Title</label>
+    <input type="text" class="form-control" id="title" th:field="*{title}" required maxlength="200"
+           th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</div>
+</div>
+            <div class="col-12">
+    <label class="form-label" for="description">Instructions</label>
+    <textarea class="form-control" id="description" rows="5" th:field="*{description}" required maxlength="5000"
+              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</div>
+</div>
+            <div class="col-md-6">
+    <label class="form-label" for="dueAt">Deadline</label>
+    <input type="datetime-local" class="form-control" id="dueAt" th:field="*{dueAt}" required
+           th:classappend="${#fields.hasErrors('dueAt')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('dueAt')}" th:errors="*{dueAt}">Error</div>
+</div>
+            <div class="col-md-6">
+    <label class="form-label" for="maxMarks">Total marks</label>
+    <input type="number" class="form-control" id="maxMarks" th:field="*{maxMarks}" required min="1" max="100" step="0.5"
+           th:classappend="${#fields.hasErrors('maxMarks')} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('maxMarks')}" th:errors="*{maxMarks}">Error</div>
+</div>
+            <div class="col-md-6">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="allowLate" th:field="*{allowLate}">
+        <label class="form-check-label" for="allowLate">Accept late submissions (they are marked late)</label>
+    </div>
+</div>
+            <div class="col-md-6">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="allowResubmission" th:field="*{allowResubmission}">
+        <label class="form-check-label" for="allowResubmission">Allow resubmission until graded</label>
+    </div>
+</div>
+            <div class="col-12">
+                <label class="form-label small" for="file">Question / resource file (optional, max 10 MB)</label>
+                <input class="form-control" type="file" id="file" name="file">
+            </div>
+            <div class="col-12"><button class="btn btn-brand" type="submit"
+                th:text="${assignmentId == null} ? 'Publish and notify students' : 'Save changes'">Publish</button></div>
+        </form>
+    </div>
+</div>
+</div>
+</body>
+</html>

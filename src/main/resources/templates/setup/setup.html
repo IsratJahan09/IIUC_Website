@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('First-time setup')}"></head>
+<body id="top">
+
+<header th:replace="~{fragments/layout :: navbar(null)}"></header>
+
+<main class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="auth-card">
+                    <h1 class="h3 fw-bold mb-1"><i class="bi bi-shield-lock text-brand me-2"></i>Create the first administrator</h1>
+                    <p class="text-secondary mb-4">This page works only once, while no administrator exists.
+                        It requires the setup token configured on the server.</p>
+
+                    <div th:unless="${tokenConfigured}" class="alert alert-warning" role="alert">
+                        <h2 class="h6 fw-bold"><i class="bi bi-exclamation-triangle me-2"></i>Setup token not configured</h2>
+                        <p class="mb-2">Set the environment variable <code>UMS_SETUP_TOKEN</code> to a random value of at
+                            least 24 characters and restart the application. For example:</p>
+                        <code class="d-block mb-0">openssl rand -hex 24</code>
+                    </div>
+
+                    <form th:if="${tokenConfigured}" th:action="@{/setup}" th:object="${form}" method="post"
+                          novalidate class="needs-validation" autocomplete="off">
+                        <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
+
+                        <div class="mb-3">
+                            <label for="setupToken" class="form-label">Setup token</label>
+                            <input type="password" class="form-control" th:field="*{setupToken}" id="setupToken"
+                                   th:classappend="${#fields.hasErrors('setupToken')} ? 'is-invalid'"
+                                   required autocomplete="off">
+                            <div class="invalid-feedback">Enter the value of UMS_SETUP_TOKEN.</div>
+                        </div>
+
+                        <th:block th:replace="~{fragments/forms :: accountFields}"></th:block>
+                        <button type="submit" class="btn btn-brand btn-lg w-100">Create administrator</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

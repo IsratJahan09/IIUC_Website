@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+  Fragments for signed-in pages (dashboards, admin screens).
+  Page skeleton:
+    <body class="app-body">
+    <div class="app-shell">
+      <aside th:replace="~{fragments/app :: sidebar(${activeNav})}"></aside>
+      <div class="app-main">
+        <header th:replace="~{fragments/app :: topbar('Title')}"></header>
+        <main class="app-content"> ... </main>
+      </div>
+    </div>
+    <div th:replace="~{fragments/app :: confirmModal}"></div>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+-->
+<body>
+
+<!-- Sidebar: static on large screens, slide-in panel on phones and tablets -->
+<aside th:fragment="sidebar(active)" class="app-sidebar">
+    <div class="offcanvas-lg offcanvas-start sidebar-panel" tabindex="-1" id="appSidebar"
+         aria-labelledby="appSidebarLabel">
+        <div class="sidebar-brand">
+            <a class="d-flex align-items-center gap-2 text-white text-decoration-none" th:href="@{/}">
+                <img th:replace="~{fragments/layout :: logo('brand-logo-sm')}">
+                <span id="appSidebarLabel" class="fw-semibold">
+                    <span th:text="${branding.shortName}">IIUC</span> UMS
+                </span>
+            </a>
+            <button type="button" class="btn-close btn-close-white d-lg-none ms-auto" data-bs-dismiss="offcanvas"
+                    data-bs-target="#appSidebar" aria-label="Close menu"></button>
+        </div>
+
+        <div class="offcanvas-body d-flex flex-column">
+            <div class="sidebar-user">
+                <span class="avatar avatar-on-dark" sec:authentication="principal.initial">A</span>
+                <div class="min-w-0">
+                    <div class="fw-semibold text-truncate" sec:authentication="principal.fullName">User</div>
+                    <small class="sidebar-role" sec:authentication="principal.role.displayName">Role</small>
+                </div>
+            </div>
+
+            <nav class="nav flex-column sidebar-nav" aria-label="Portal navigation">
+                <span class="sidebar-section">Main</span>
+                <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/dashboard}">
+                    <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                </a>
+                <a class="nav-link" th:classappend="${active == 'notifications'} ? 'active'" th:href="@{/notifications}">
+                    <i class="bi bi-bell"></i><span>Notifications</span>
+                    <span class="badge rounded-pill text-bg-warning ms-auto" th:if="${unreadNotifications != null and unreadNotifications > 0}"
+                          th:text="${unreadNotifications}">3</span>
+                </a>
+
+                <!-- ============ STUDENT ============ -->
+                <th:block sec:authorize="hasRole('STUDENT')">
+                    <span class="sidebar-section">Academics</span>
+                    <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'" th:href="@{/student/courses}">
+                        <i class="bi bi-journal-bookmark"></i><span>My courses</span></a>
+                    <a class="nav-link" th:classappend="${active == 'registration'} ? 'active'" th:href="@{/student/registration}">
+                        <i class="bi bi-journal-plus"></i><span>Course registration</span></a>
+                    <a class="nav-link" th:classappend="${active == 'timetable'} ? 'active'" th:href="@{/student/timetable}">
+                        <i class="bi bi-calendar-week"></i><span>Class routine</span></a>
+                    <a class="nav-link" th:classappend="${active == 'attendance'} ? 'active'" th:href="@{/student/attendance}">
+                        <i class="bi bi-clipboard-check"></i><span>Attendance</span></a>
+                    <a class="nav-link" th:classappend="${active == 'results'} ? 'active'" th:href="@{/student/results}">
+                        <i class="bi bi-award"></i><span>Results &amp; CGPA</span></a>
+                    <a class="nav-link" th:classappend="${active == 'fees'} ? 'active'" th:href="@{/student/fees}">
+                        <i class="bi bi-cash-coin"></i><span>Fees &amp; payments</span></a>
+                    <a class="nav-link" th:classappend="${active == 'profile'} ? 'active'" th:href="@{/student/profile}">
+                        <i class="bi bi-person-vcard"></i><span>My profile</span></a>
+                </th:block>
+
+                <!-- ============ INSTRUCTOR ============ -->
+                <th:block sec:authorize="hasRole('INSTRUCTOR')">
+                    <span class="sidebar-section">Teaching</span>
+                    <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'" th:href="@{/instructor/courses}">
+                        <i class="bi bi-easel"></i><span>My courses</span></a>
+                    <a class="nav-link" th:classappend="${active == 'timetable'} ? 'active'" th:href="@{/instructor/timetable}">
+                        <i class="bi bi-calendar-week"></i><span>Class routine</span></a>
+                </th:block>
+
+                <!-- ============ ADMIN ============ -->
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <span class="sidebar-section">People</span>
+                    <a class="nav-link" th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}">
+                        <i class="bi bi-people"></i><span>User accounts</span></a>
+                    <a class="nav-link" th:classappend="${active == 'pending'} ? 'active'"
+                       th:href="@{/admin/users(status='PENDING_APPROVAL')}">
+                        <i class="bi bi-hourglass-split"></i><span>Pending approvals</span></a>
+                    <span class="sidebar-section">Academics</span>
+                    <a class="nav-link" th:classappend="${active == 'departments'} ? 'active'" th:href="@{/admin/academics/departments}">
+                        <i class="bi bi-building"></i><span>Departments</span></a>
+                    <a class="nav-link" th:classappend="${active == 'programs'} ? 'active'" th:href="@{/admin/academics/programs}">
+                        <i class="bi bi-mortarboard"></i><span>Programs</span></a>
+                    <a class="nav-link" th:classappend="${active == 'semesters'} ? 'active'" th:href="@{/admin/academics/semesters}">
+                        <i class="bi bi-calendar-range"></i><span>Semesters</span></a>
+                    <a class="nav-link" th:classappend="${active == 'courses'} ? 'active'" th:href="@{/admin/academics/courses}">
+                        <i class="bi bi-book"></i><span>Courses</span></a>
+                    <a class="nav-link" th:classappend="${active == 'offerings'} ? 'active'" th:href="@{/admin/offerings}">
+                        <i class="bi bi-diagram-3"></i><span>Sections &amp; teachers</span></a>
+                    <a class="nav-link" th:classappend="${active == 'timetable'} ? 'active'" th:href="@{/admin/timetable}">
+                        <i class="bi bi-calendar-week"></i><span>Master routine</span></a>
+                    <a class="nav-link" th:classappend="${active == 'results'} ? 'active'" th:href="@{/admin/results}">
+                        <i class="bi bi-award"></i><span>Result publication</span></a>
+                    <span class="sidebar-section">Content &amp; system</span>
+                    <a class="nav-link" th:classappend="${active == 'notices'} ? 'active'" th:href="@{/admin/notices}">
+                        <i class="bi bi-megaphone"></i><span>Announcements</span></a>
+                    <a class="nav-link" th:classappend="${active == 'calendar'} ? 'active'" th:href="@{/admin/calendar}">
+                        <i class="bi bi-calendar-event"></i><span>Academic calendar</span></a>
+                    <a class="nav-link" th:classappend="${active == 'settings'} ? 'active'" th:href="@{/admin/settings}">
+                        <i class="bi bi-sliders"></i><span>Settings</span></a>
+                    <a class="nav-link" th:classappend="${active == 'audit'} ? 'active'" th:href="@{/admin/audit}">
+                        <i class="bi bi-shield-check"></i><span>Audit log</span></a>
+                </th:block>
+
+                <!-- ============ OFFICE (admin + staff) ============ -->
+                <th:block sec:authorize="hasAnyRole('ADMIN','STAFF')">
+                    <span class="sidebar-section">Office</span>
+                    <a class="nav-link" th:classappend="${active == 'students'} ? 'active'" th:href="@{/office/students}">
+                        <i class="bi bi-person-lines-fill"></i><span>Student records</span></a>
+                    <a class="nav-link" th:classappend="${active == 'payments'} ? 'active'" th:href="@{/office/payments}">
+                        <i class="bi bi-patch-check"></i><span>Verify payments</span></a>
+                    <a class="nav-link" th:classappend="${active == 'invoices'} ? 'active'" th:href="@{/office/invoices}">
+                        <i class="bi bi-receipt"></i><span>Invoices</span></a>
+                    <a class="nav-link" th:classappend="${active == 'fees'} ? 'active'" th:href="@{/office/fees}">
+                        <i class="bi bi-cash-stack"></i><span>Fees &amp; waivers</span></a>
+                    <a class="nav-link" th:classappend="${active == 'reports'} ? 'active'" th:href="@{/office/reports}">
+                        <i class="bi bi-bar-chart"></i><span>Reports</span></a>
+                    <a class="nav-link" th:classappend="${active == 'messages'} ? 'active'" th:href="@{/office/messages}">
+                        <i class="bi bi-envelope-paper"></i><span>Contact messages</span></a>
+                </th:block>
+
+                <span class="sidebar-section">Campus</span>
+                <a class="nav-link" th:classappend="${active == 'notices-board'} ? 'active'" th:href="@{/notices}">
+                    <i class="bi bi-pin-angle"></i><span>Notice board</span></a>
+                <a class="nav-link" th:classappend="${active == 'calendar-view'} ? 'active'" th:href="@{/calendar}">
+                    <i class="bi bi-calendar3"></i><span>Calendar</span></a>
+                <a class="nav-link" th:classappend="${active == 'directory'} ? 'active'" th:href="@{/directory}">
+                    <i class="bi bi-person-rolodex"></i><span>Directory</span></a>
+                <a class="nav-link" th:classappend="${active == 'support'} ? 'active'" th:href="@{/support}">
+                    <i class="bi bi-life-preserver"></i><span>Help desk</span></a>
+                <a class="nav-link" th:classappend="${active == 'account'} ? 'active'" th:href="@{/account}">
+                    <i class="bi bi-gear"></i><span>Account &amp; password</span></a>
+                <a class="nav-link" th:href="@{/}"><i class="bi bi-house"></i><span>Public website</span></a>
+            </nav>
+
+            <form class="sidebar-footer" th:action="@{/logout}" method="post">
+                <button class="btn btn-outline-light w-100" type="submit">
+                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                </button>
+            </form>
+        </div>
+    </div>
+</aside>
+
+<header th:fragment="topbar(title)" class="app-topbar">
+    <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Open menu">
+        <i class="bi bi-list fs-5"></i>
+    </button>
+    <h1 class="h5 mb-0 text-truncate" th:text="${title}">Title</h1>
+    <div class="ms-auto d-flex align-items-center gap-2">
+        <a class="btn btn-light btn-sm position-relative" th:href="@{/notifications}" aria-label="Notifications">
+            <i class="bi bi-bell"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger"
+                  th:if="${unreadNotifications != null and unreadNotifications > 0}" th:text="${unreadNotifications > 99 ? '99+' : unreadNotifications}">3</span>
+        </a>
+        <span class="badge rounded-pill role-pill d-none d-sm-inline"
+              sec:authentication="principal.role.displayName">Role</span>
+        <span class="d-none d-md-inline small text-secondary text-truncate topbar-name"
+              sec:authentication="principal.fullName">User</span>
+    </div>
+</header>
+
+<th:block th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${successMessage}">Done</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${errorMessage}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</th:block>
+
+<!--
+  Generic confirmation dialog. Any <form data-confirm="Question?"> is intercepted by app.js:
+  the dialog shows the question, and the form is only submitted after "Confirm".
+-->
+<div th:fragment="confirmModal" class="modal fade" id="confirmModal" tabindex="-1"
+     aria-labelledby="confirmModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="confirmModalTitle">Please confirm</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancel"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmModalOk">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
