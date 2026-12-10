@@ -59,7 +59,7 @@ spring:
       max-request-size: ${UMS_MAX_UPLOAD_MB:10}MB
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
   tomcat:
     max-swallow-size: 50MB   # lets the "file too large" page be shown instead of a reset connection
   error:

@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: iiuc-ums
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /status
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: "10000"
+      - key: UMS_UPLOAD_DIR
+        value: /tmp/iiuc-ums-uploads
+      - key: UMS_MAX_UPLOAD_MB
+        value: "10"
+      - key: SERVER_TOMCAT_THREADS_MAX
+        value: "20"
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+      - key: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
+        value: "1"
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: UMS_OTP_SECRET
+        sync: false
+      - key: UMS_REMEMBER_ME_KEY
+        sync: false
+      - key: UMS_SETUP_TOKEN
+        sync: false
