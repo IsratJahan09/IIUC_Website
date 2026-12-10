@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:replace="~{fragments/page :: page(${offeringId == null ? 'Offer a course' : 'Edit section'}, ~{::#page})}">
+      th:replace="~{fragments/page :: page('Course offering', ~{::#page})}">
 <body>
 <div id="page">
 <div class="page-actions"><a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/offerings}"><i class="bi bi-arrow-left"></i> Sections</a></div>
