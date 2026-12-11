@@ -22,9 +22,9 @@ services:
       - key: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
         value: "1"
       - key: DB_URL
-        sync: false
+        value: jdbc:mysql://127.0.0.1:3306/iiuc_ums?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
       - key: DB_USERNAME
-        sync: false
+        value: ums_user
       - key: DB_PASSWORD
         sync: false
       - key: UMS_OTP_SECRET

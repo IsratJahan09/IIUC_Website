@@ -45,6 +45,15 @@ mvn spring-boot:run
 ```
 Open http://localhost:8080/setup to create the first administrator (see below), or load the demo university.
 
+### Free Render preview
+
+The `codex/render-free-preview` branch also includes a free Render preview configuration. It runs a small
+MariaDB instance inside the web-service container so the preview does not depend on an external database
+route. Render's free filesystem is temporary: data and uploaded files can disappear when the service is
+replaced or redeployed. The preview has public pages but no pre-created administrator or demo accounts;
+it must not be used for real student records. A first administrator can be created through `/setup` only
+after configuring a private `UMS_SETUP_TOKEN` in Render.
+
 ### Demo data (optional, development only)
 
 On an **empty** database, start with:
