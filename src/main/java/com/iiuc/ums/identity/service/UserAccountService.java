@@ -40,7 +40,7 @@ import java.util.Map;
  * Account lifecycle: registration (with email verification), approval, rejection, activation,
  * deactivation, admin-created accounts, role changes, login lockout and password change.
  * <pre>
- *   register ──► verify email ──► PENDING_APPROVAL ──approve──► ACTIVE (students get their ID)
+ *   register ──► PENDING_APPROVAL ──approve──► ACTIVE and verified (students get their ID)
  *   PENDING ──reject──► REJECTED ──approve──► ACTIVE
  *   ACTIVE ──deactivate──► DEACTIVATED ──activate──► ACTIVE
  * </pre>
@@ -142,10 +142,9 @@ public class UserAccountService {
         if (role != Role.STUDENT && employeeId != null && userRepository.existsByEmployeeIdIgnoreCase(employeeId)) {
             throw new BusinessException("This employee ID is already registered.");
         }
-        if (role == Role.STUDENT && f.getProgramId() == null) {
-            throw new BusinessException("Choose the student's program.");
-        }
-        User user = new User(clean(f.getFullName()), email, passwordEncoder.encode(tokenHasher.randomToken()),
+        String initialPassword = f.getInitialPassword() == null || f.getInitialPassword().isBlank()
+                ? tokenHasher.randomToken() : f.getInitialPassword();
+        User user = new User(clean(f.getFullName()), email, passwordEncoder.encode(initialPassword),
                 blankToNull(f.getPhone()), role, AccountStatus.ACTIVE);
         user.setEmailVerified(true);
         if (role == Role.STUDENT) {
@@ -160,7 +159,8 @@ public class UserAccountService {
         User saved = save(user);
         if (role == Role.STUDENT) {
             StudentProfile p = profiles.profileOf(saved.getId());
-            p.setProgram(programs.findById(f.getProgramId()).orElseThrow(() -> new BusinessException("Program not found.")));
+            p.setProgram(f.getProgramId() == null ? null
+                    : programs.findById(f.getProgramId()).orElseThrow(() -> new BusinessException("Program not found.")));
             p.setAdmissionDate(f.getAdmissionDate());
         }
         auditService.record("CREATE_USER", AuditService.TARGET_USER, saved.getId(),
@@ -233,6 +233,9 @@ public class UserAccountService {
         if (user.getStatus() != AccountStatus.PENDING_APPROVAL && user.getStatus() != AccountStatus.REJECTED) {
             throw new BusinessException("Only pending or rejected accounts can be approved.");
         }
+        // Approval is the administrator's explicit confirmation; don't leave an approved account
+        // blocked on an email link when the deployment has no SMTP service configured.
+        user.setEmailVerified(true);
         user.changeStatus(AccountStatus.ACTIVE, adminId, null);
         if (user.getRole() == Role.STUDENT && user.getStudentId() == null) {
             user.assignStudentId(studentIdGenerator.nextId());

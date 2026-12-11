@@ -203,10 +203,9 @@ class AuthenticationFlowIntegrationTest {
     @Test
     void pendingAccountCannotSignInUntilApproved() throws Exception {
         registerStudent("waiting@iiuc.ac.bd");
-        markEmailVerified("waiting@iiuc.ac.bd");
 
         mockMvc.perform(formLogin("/login").userParameter("email").user("waiting@iiuc.ac.bd").password(PASSWORD))
-                .andExpect(redirectedUrl("/login?pending"));
+                .andExpect(redirectedUrl("/login?unverified"));
 
         UserPrincipal admin = admin();
         Long id = userRepository.findByEmail("waiting@iiuc.ac.bd").orElseThrow().getId();
@@ -215,9 +214,32 @@ class AuthenticationFlowIntegrationTest {
 
         User approved = userRepository.findById(id).orElseThrow();
         assertThat(approved.getStatus()).isEqualTo(AccountStatus.ACTIVE);
+        assertThat(approved.isEmailVerified()).isTrue();
         assertThat(approved.getStudentId()).isEqualTo(expectedStudentId(1));
 
         mockMvc.perform(formLogin("/login").userParameter("email").user("waiting@iiuc.ac.bd").password(PASSWORD))
+                .andExpect(redirectedUrl("/student/dashboard"));
+    }
+
+    @Test
+    void adminCanCreateStudentWithoutProgramWhenMailIsUnavailable() throws Exception {
+        UserPrincipal admin = admin();
+        mockMvc.perform(post("/admin/users/new").with(user(admin)).with(csrf())
+                        .param("role", "STUDENT")
+                        .param("fullName", "Admin Added Student")
+                        .param("email", "admin.added@iiuc.ac.bd")
+                        .param("initialPassword", "Initial123")
+                        .param("confirmInitialPassword", "Initial123"))
+                .andExpect(redirectedUrlPattern("/admin/users/*"));
+
+        User created = userRepository.findByEmail("admin.added@iiuc.ac.bd").orElseThrow();
+        assertThat(created.getStatus()).isEqualTo(AccountStatus.ACTIVE);
+        assertThat(created.isEmailVerified()).isTrue();
+        assertThat(passwordEncoder.matches("Initial123", created.getPasswordHash())).isTrue();
+        assertThat(created.getStudentId()).isNotBlank();
+
+        mockMvc.perform(formLogin("/login").userParameter("email")
+                        .user("admin.added@iiuc.ac.bd").password("Initial123"))
                 .andExpect(redirectedUrl("/student/dashboard"));
     }
 

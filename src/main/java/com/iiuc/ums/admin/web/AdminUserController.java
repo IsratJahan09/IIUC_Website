@@ -25,6 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import com.iiuc.ums.shared.exception.DuplicateEmailException;
+import com.iiuc.ums.shared.mail.MailService;
 import com.iiuc.ums.people.service.StudentProfileService;
 import jakarta.validation.Valid;
 
@@ -52,13 +53,15 @@ public class AdminUserController {
     private final AuditService auditService;
     private final AcademicService academics;
     private final StudentProfileService profiles;
+    private final MailService mailService;
 
     public AdminUserController(UserAccountService accountService, AuditService auditService, AcademicService academics,
-                               StudentProfileService profiles) {
+                               StudentProfileService profiles, MailService mailService) {
         this.accountService = accountService;
         this.auditService = auditService;
         this.academics = academics;
         this.profiles = profiles;
+        this.mailService = mailService;
     }
 
     // ------------------------------------------------------------------ create / edit / role
@@ -79,7 +82,9 @@ public class AdminUserController {
                 UserView created = accountService.createByAdmin(form);
                 redirect.addFlashAttribute("successMessage", created.fullName() + " created"
                         + (created.studentId() != null ? " with student ID " + created.studentId() : "")
-                        + ". A welcome email explains how to set a password.");
+                        + (mailService.isEnabled()
+                        ? ". A welcome email explains how to set a password."
+                        : ". Share the initial password with the user through a private channel."));
                 return "redirect:/admin/users/" + created.id();
             } catch (DuplicateEmailException ex) {
                 binding.rejectValue("email", "duplicate", ex.getMessage());
@@ -87,6 +92,10 @@ public class AdminUserController {
                 binding.reject("create", ex.getMessage());
             }
         }
+        if (!mailService.isEnabled() && (form.getInitialPassword() == null || form.getInitialPassword().isBlank())) {
+            binding.rejectValue("initialPassword", "required", "Set an initial password because email is not configured.");
+        }
+        form.clearPasswords();
         return createView(model);
     }
 
@@ -94,6 +103,7 @@ public class AdminUserController {
         model.addAttribute("roles", Role.values());
         model.addAttribute("departments", academics.departments());
         model.addAttribute("programs", academics.programs());
+        model.addAttribute("mailEnabled", mailService.isEnabled());
         model.addAttribute("activeNav", "users");
         return "admin/user-form";
     }

@@ -7,8 +7,8 @@
 <div class="card narrow-card">
     <div class="card-header fw-semibold"><i class="bi bi-person-plus me-2 text-brand"></i>New account</div>
     <div class="card-body">
-        <p class="small text-secondary">The account is created active. A one-time random password is never shown here:
-            the person receives a welcome email and sets their own password with "Forgot password".</p>
+        <p class="small text-secondary" th:if="${mailEnabled}">The account is created active. The person receives a welcome email and sets their own password.</p>
+        <div class="alert alert-info py-2" th:unless="${mailEnabled}">Email is not configured on this deployment. Set an initial password and share it with the user through a private channel.</div>
         <form th:object="${form}" method="post" th:action="@{/admin/users/new}" class="row g-3">
             <th:block th:replace="~{fragments/forms :: globalErrors}"></th:block>
             <div class="col-md-4">
@@ -43,6 +43,7 @@
             th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
         <option value="">Not set</option><option th:each="x : ${departments}" th:value="${x.id}" th:text="${x.code + ' - ' + x.name}">Option</option>
     </select>
+    <div class="form-text">Multiple instructor accounts can share this department. Each course section has one assigned instructor.</div>
     <div class="invalid-feedback" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}">Error</div>
 </div>
             <div class="col-md-6">
@@ -51,8 +52,25 @@
             th:classappend="${#fields.hasErrors('programId')} ? 'is-invalid'">
         <option value="">Not set</option><option th:each="x : ${programs}" th:value="${x.id}" th:text="${x.code + ' - ' + x.name}">Option</option>
     </select>
+    <div class="form-text">Optional. You can assign a program later if none are listed.</div>
     <div class="invalid-feedback" th:if="${#fields.hasErrors('programId')}" th:errors="*{programId}">Error</div>
 </div>
+            <th:block th:unless="${mailEnabled}">
+            <div class="col-md-6">
+                <label class="form-label" for="initialPassword">Initial password</label>
+                <input type="password" class="form-control" id="initialPassword" th:field="*{initialPassword}"
+                       autocomplete="new-password" required
+                       th:classappend="${#fields.hasErrors('initialPassword')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('initialPassword')}" th:errors="*{initialPassword}">Error</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="confirmInitialPassword">Confirm initial password</label>
+                <input type="password" class="form-control" id="confirmInitialPassword" th:field="*{confirmInitialPassword}"
+                       autocomplete="new-password" required
+                       th:classappend="${#fields.hasErrors('confirmInitialPassword')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmInitialPassword')}" th:errors="*{confirmInitialPassword}">Error</div>
+            </div>
+            </th:block>
             <div class="col-md-4">
     <label class="form-label" for="admissionDate">Admission date (students)</label>
     <input type="date" class="form-control" id="admissionDate" th:field="*{admissionDate}" 
